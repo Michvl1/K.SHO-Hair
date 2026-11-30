@@ -676,7 +676,7 @@
           <div class="policy-icon">🔒</div>
           <div class="policy-text">
             <h4>Secure deposit</h4>
-            <p>A <strong><span class="js-fee"></span>booking fee</strong> is required to secure your appointment. Booking fees are <strong>non-refundable and non-transferable</strong> unless your appointment is cancelled by KSHO Hair.</p>
+            <p>A <strong><span class="js-fee"></span>booking fee</strong> is required to secure your appointment. This is the only payment taken online, by card through Stripe. Booking fees are <strong>non-refundable and non-transferable</strong> unless your appointment is cancelled by KSHO Hair.</p>
           </div>
         </div>
         <div class="policy-item">
@@ -693,7 +693,7 @@
           <div class="policy-icon">💳</div>
           <div class="policy-text">
             <h4>Payment</h4>
-            <p>Cash or Bank Transfer on the day. A <span class="js-fee"></span>deposit secures your booking.</p>
+            <p><strong>Cash only on the day.</strong> Only your <span class="js-fee"></span>deposit is paid online, by card through Stripe. The rest of your balance is paid in cash at your appointment.</p>
           </div>
         </div>
       </div>
@@ -877,24 +877,25 @@
           <div class="summary-row" id="sum-base-row"><span>Style &amp; add-ons</span><span id="sum-base">—</span></div>
           <div class="summary-row extra" id="sum-extras-row" style="display:none"><span>Time-slot charges</span><span id="sum-extras">—</span></div>
           <div class="summary-row extra" id="sum-datesur-row" style="display:none"><span id="sum-datesur-label">Peak date charge</span><span id="sum-datesur">—</span></div>
-          <div class="summary-row total"><span>Total on the day</span><span id="sum-total">—</span></div>
-          <div class="summary-row paying"><span>Deposit to secure</span><span id="sum-paying">—</span></div>
+          <div class="summary-row total"><span>Total price</span><span id="sum-total">—</span></div>
+          <div class="summary-row paying"><span>Deposit to pay online (Stripe)</span><span id="sum-paying">—</span></div>
+          <div class="summary-row"><span>Balance to pay in cash on the day</span><span id="sum-balance">—</span></div>
         </div>
         <div class="payment-options">
-          <div class="payment-option selected" onclick="selectPayment(this,'deposit')" id="pay-deposit">
-            <h4>🔒 Deposit</h4>
-            <p>Secure your slot now</p>
+          <div class="payment-option selected" id="pay-deposit">
+            <h4>🔒 Deposit (paid online)</h4>
+            <p>Paid by card through Stripe to secure your slot</p>
             <div class="pay-amount js-fee-amt">—</div>
           </div>
-          <div class="payment-option" onclick="selectPayment(this,'full')" id="pay-full">
-            <h4>✓ Pay in Full</h4>
-            <p>Nothing to pay on the day</p>
+          <div class="payment-option" id="pay-cash" style="cursor:default">
+            <h4>💷 Balance (cash on the day)</h4>
+            <p>Please bring the rest in cash to your appointment</p>
             <div class="pay-amount" id="full-amount">—</div>
           </div>
         </div>
         <div class="stripe-redirect-note">
           <span>🔒</span>
-          <span>You have <strong>1 hour to pay your £25 booking deposit</strong>. If payment isn't received within this time, <strong> your appointment slot will become available for others to book</strong>. Once your deposit is paid, your booking will be confirmed and I'll email you your full appointment address. The <span class="js-fee"></span>booking fee is non-refundable unless K.SHO Hair cancels.</span>
+          <span>You have <strong>1 hour to pay your <span class="js-fee"></span>booking deposit</strong> online through Stripe. If payment isn't received within this time, <strong> your appointment slot will become available for others to book</strong>. Once your deposit is paid, your booking will be confirmed and I'll email you your full appointment address. The rest of your balance is <strong>paid in cash on the day</strong>. The <span class="js-fee"></span>booking fee is non-refundable unless K.SHO Hair cancels.</span>
         </div>
         <div class="tc-row">
           <input type="checkbox" id="agree-tc"/>
@@ -912,7 +913,7 @@
         <div class="booking-success">
           <div class="success-icon">🌸</div>
           <h3>Order sent!</h3>
-          <p>Thank you — your booking request is with me. I'll email you shortly with a secure payment link to confirm your slot, along with your full appointment address.</p>
+          <p>Thank you — your booking request is with me. I'll email you shortly with a secure Stripe link to pay your deposit and confirm your slot, along with your full appointment address.</p>
           <div class="booking-ref" id="booking-ref">ORDER REF: #KSHO-0001</div>
           <a href="index.html" class="home-btn">Return Home</a>
           <p style="margin-top:1rem;font-size:0.82rem;">Questions before your appointment? <a href="#contact-wrap" style="color:var(--rose)">Drop me a message.</a></p>
@@ -2255,10 +2256,11 @@ function updatePaySummary() {
   const baseEl = document.getElementById('sum-base');
   if (baseEl) baseEl.textContent = (basePrice + addonCost) ? '£' + (basePrice + addonCost) : '—';
   document.getElementById('sum-total').textContent   = totalPrice ? '£' + totalPrice : '—';
-  document.getElementById('full-amount').textContent = totalPrice ? '£' + totalPrice : '—';
-  document.getElementById('sum-paying').textContent  = payMode === 'deposit'
-    ? (fee != null ? '£' + fee + ' deposit' : 'Deposit')
-    : (totalPrice ? '£' + totalPrice : '—');
+  const balance = (totalPrice && fee != null) ? Math.max(0, totalPrice - fee) : null;
+  document.getElementById('full-amount').textContent = balance != null ? '£' + balance : '—';
+  document.getElementById('sum-paying').textContent  = fee != null ? '£' + fee : 'Deposit';
+  const balEl = document.getElementById('sum-balance');
+  if (balEl) balEl.textContent = balance != null ? '£' + balance + ' cash' : 'Cash on the day';
 }
 
 /* ============================================================
@@ -2591,8 +2593,8 @@ async function confirmBooking() {
   const feesText   = fees.length ? fees.map(f => f.label + ' +£' + f.amount).join(', ') : 'None';
   const payChoice  = payMode === 'deposit'
     ? (fee != null
-        ? '£' + fee + ' deposit now, remainder (£' + Math.max(0, total - fee) + ') on the day'
-        : 'Deposit now, remainder on the day')
+        ? '£' + fee + ' deposit online (Stripe), balance £' + Math.max(0, total - fee) + ' in CASH on the day'
+        : 'Deposit online (Stripe), balance in CASH on the day')
     : 'Paying in full — £' + total;
 
   currentOrderRef = generateOrderRef();
@@ -2616,7 +2618,7 @@ async function confirmBooking() {
     'Phone: ' + phone + '\n' +
     'Client type: ' + returning + '\n' +
     'Notes: ' + (notes || '—') + '\n\n' +
-    'ACTION: reply to this client with a payment link to confirm their slot. ' +
+    'ACTION: reply to this client with a Stripe deposit link to confirm their slot (balance is cash on the day). ' +
     'The time only becomes blocked on the website once you mark the booking as paid in your dashboard.';
 
   try {

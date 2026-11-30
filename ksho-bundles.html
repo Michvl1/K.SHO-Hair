@@ -158,20 +158,54 @@ footer .logo{ font-size:1.4rem; }
 .opt b{ font-weight:600; }
 .opt[aria-pressed="true"]{ background:var(--pink); border-color:var(--pink); color:var(--pink-ink); }
 .opt[aria-pressed="true"] small{ color:inherit; opacity:.8; }
-#packs{ grid-template-columns:repeat(3,1fr); }
-@media (max-width:560px){ #packs{ grid-template-columns:1fr; } }
 .price-big{ font-family:var(--display); font-size:2.2rem; color:var(--cream); line-height:1; }
 .price-big small{ font-family:var(--body); font-size:.95rem; color:var(--muted); margin-left:.4rem; }
 .colours{ display:flex; flex-wrap:wrap; gap:.55rem; }
 .col{ display:flex; flex-direction:column; align-items:center; gap:.3rem; background:none; border:none; cursor:pointer; padding:0; width:58px; color:var(--text); font-size:.76rem; line-height:1.2; text-align:center; }
 .col i{ width:40px; height:40px; border-radius:50%; border:2px solid transparent; box-shadow:0 0 0 1px var(--line-strong); }
 .col[aria-pressed="true"] i{ border-color:var(--plum); box-shadow:0 0 0 2px var(--pink); }
+.col:disabled{ opacity:.3; cursor:not-allowed; }
+.tip{ margin:.7rem 0 0; padding:.75rem 1rem; border:1px dashed var(--pink); border-radius:14px; background:rgba(201,139,171,.1); font-size:.9rem; line-height:1.5; color:var(--text); }
+.tip b{ color:var(--cream); font-weight:600; }
 .hint{ font-size:.85rem; color:var(--muted); margin:.6rem 0 0; }
 @media (max-width:860px){ .buy{ grid-template-columns:1fr; } .buy .art{ min-height:300px; } }
 @media (max-width:420px){ .opts{ grid-template-columns:1fr; } }
+
+/* ===== Promo banner (voucher code) ===== */
+.promo{ position:relative; z-index:30; display:block; width:100%; border:0; padding:0; margin:0; cursor:pointer;
+  background:#FFD400; color:#111; overflow:hidden; font:700 .95rem/1 var(--body); letter-spacing:.08em; text-transform:uppercase; }
+.promo::before,.promo::after{ content:""; position:absolute; left:0; right:0; height:6px; z-index:1;
+  background:repeating-linear-gradient(-45deg,#111 0 10px,#FFD400 10px 20px); }
+.promo::before{ top:0; } .promo::after{ bottom:0; }
+.promo-track{ display:flex; width:max-content; animation:promo-scroll 26s linear infinite; }
+.promo:hover .promo-track,.promo:focus-visible .promo-track{ animation-play-state:paused; }
+.promo-set{ display:flex; align-items:center; flex-shrink:0; }
+.promo-item{ display:inline-flex; align-items:center; gap:.7rem; padding:1.05rem 1.6rem; white-space:nowrap; }
+.promo-item .code{ background:#111; color:#FFD400; padding:.4rem .75rem; border-radius:6px; letter-spacing:.14em;
+  font-weight:800; animation:promo-pulse 1.6s ease-in-out infinite; }
+.promo-item .bolt{ font-size:1.1rem; }
+.promo-toast{ position:absolute; right:.8rem; top:50%; transform:translateY(-50%); z-index:2; background:#111; color:#FFD400;
+  padding:.45rem .8rem; border-radius:6px; font-size:.8rem; opacity:0; transition:opacity .2s; pointer-events:none; }
+.promo.copied .promo-toast{ opacity:1; }
+@keyframes promo-scroll{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+@keyframes promo-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(17,17,17,.55); } 50%{ box-shadow:0 0 0 5px rgba(17,17,17,0); } }
+@media (max-width:560px){ .promo{ font-size:.82rem; } .promo-item{ padding:.95rem 1.1rem; } }
+@media (prefers-reduced-motion:reduce){
+  .promo-track{ animation:none; width:100%; justify-content:center; }
+  .promo-set[aria-hidden="true"], .promo-set .promo-item:nth-child(n+2){ display:none; }
+  .promo-item .code{ animation:none; }
+}
 </style>
 </head>
 <body>
+
+<button class="promo" id="promo" type="button" aria-label="£5 off: use code SAVE5 at checkout. Tap to copy the code.">
+  <span class="promo-track" aria-hidden="true">
+    <span class="promo-set" id="promoSet"></span>
+    <span class="promo-set" id="promoSet2" aria-hidden="true"></span>
+  </span>
+  <span class="promo-toast" aria-live="polite" id="promoToast">Code copied ✓</span>
+</button>
 
 <header class="site">
   <div class="wrap">
@@ -193,7 +227,7 @@ footer .logo{ font-size:1.4rem; }
       <div>
         <p class="eyebrow">French Curl hair · Medway, Kent</p>
         <h1>The Hair <em>Your</em> Braids Deserve</h1>
-        <p class="lead">French Curl braiding hair — the same quality hair I use in my chair. A full head is 10 packs, from £37.99, in 10 colours. Or mix two colours in one bundle.</p>
+        <p class="lead">French Curl braiding hair — the same quality hair I use in my chair. Bundles of 8 packs from £35, in 10 colours. For a full head I recommend 10 packs, so grab 2 bundles. Or mix two colours in one bundle.</p>
         <div class="actions">
           <a class="btn" href="#shop">Shop French Curl</a>
           <a class="btn ghost" href="#how">How it works</a>
@@ -223,6 +257,7 @@ footer .logo{ font-size:1.4rem; }
           <div>
             <span class="field-label">How many?</span>
             <div class="opts" id="packs" role="group" aria-label="Pack size"></div>
+            <p class="tip" id="packTip"></p>
           </div>
           <div>
             <span class="field-label">Colours <span id="colName" style="color:var(--pink);font-weight:400"></span></span>
@@ -243,7 +278,7 @@ footer .logo{ font-size:1.4rem; }
     <div class="wrap">
       <div class="sec-head"><div><p class="eyebrow">Ordering</p><h2>How it <em>works</em></h2></div></div>
       <div class="steps">
-        <div class="step"><h3>Choose your length</h3><p>Pick a full head of 10 packs, a mixed bundle of two colours, or single packs if you need extra.</p></div>
+        <div class="step"><h3>Choose your length</h3><p>Pick a bundle of 8 packs (I recommend 2 bundles for a full head) or a mixed bundle of two colours (8 packs of each).</p></div>
         <div class="step"><h3>Pay securely</h3><p>Choose your colour and pay by card, Apple Pay or Google Pay through Stripe.</p></div>
         <div class="step"><h3>Tracked delivery</h3><p>Your hair is posted by tracked delivery. We ship across the UK and internationally.</p></div>
         <div class="step"><h3>Get your confirmation</h3><p>You'll receive an email receipt straight away, and I'll be in touch when it's on its way.</p></div>
@@ -258,8 +293,8 @@ footer .logo{ font-size:1.4rem; }
         <h3 class="faq-head">About the hair</h3>
         <details><summary>What is French Curl hair?</summary><p>A soft, defined curly texture with a bouncy pattern. It gives a natural, voluminous look and can be styled in different ways depending on your preference.</p></details>
         <details><summary>Which length should I choose?</summary><p>12" is bob length, 16" is bra-strap length, 22" is lower-back length and 24" is bum length.</p></details>
-        <details><summary>How many packs do I need?</summary><p>A full head takes 8–10 packs, though it depends on your desired length, fullness and installation. For a fuller look you may need a few extra, which you can buy as single packs. If you're booked in with me, I'll confirm what you need before you order.</p></details>
-        <details><summary>How do mixed bundles work?</summary><p>Choose 2 colours and at least 4 packs of each, so a minimum of 8 packs. At checkout you'll pick your two colours and tell me how many packs of each you'd like.</p></details>
+        <details><summary>How many packs do I need?</summary><p>I recommend 10 packs for a full head, so order 2 bundles of 8 (you can set the quantity to 2 at checkout). It depends on your desired length, fullness and installation, and any spare packs are handy for touch-ups. If you're booked in with me, I'll confirm what you need before you order.</p></details>
+        <details><summary>How do mixed bundles work?</summary><p>A mixed bundle is 2 colours, with 8 packs of each colour (16 packs in total). It's priced by length. At checkout you'll pick your two colours.</p></details>
         <details><summary>Does the hair come ready to install?</summary><p>Yes. Once the packaging is removed, gently brush the hair from the bottom upwards. Apply an oil serum or oil sheen spray to refresh and define the curls before installation.</p></details>
         <details><summary>How long does French Curl hair last?</summary><p>French Curl hair is made from synthetic fibre and can't be reused, so treat it carefully throughout the time you wear it for the best results.</p></details>
 
@@ -332,6 +367,13 @@ const STORE = {
       "Burgundy":"",
     },
   },
+  /* Promo banner at the very top. Set code to "" to hide the banner. */
+  promo: {
+    code: "SAVE5",
+    message: "£5 off your order · Use code",
+    after: "at checkout",
+  },
+
   bookingUrl: "https://www.kshohair.co.uk",
   homeUrl: "index.html",                                // ← where the K.SHO Hair title links to
   currency: "£",
@@ -340,24 +382,24 @@ const STORE = {
 /* French Curl lengths and prices.
    links: paste the Stripe Payment Link for each option
    (Stripe → Payment links → Copy link). Empty = "coming soon".
-   mixed = price of a mixed bundle (2 colours, min 4 packs of each). */
+   mixed = price of a mixed bundle (2 colours, 8 packs of each = 16 packs). */
 const LENGTHS = [
-  { len:12, label:"Bob length",        full:37.99, single:6,    mixed:55,   links:{
-      full:  "https://buy.stripe.com/14AeVf7eC7o62Ji3ji6sw07",
+  { len:12, label:"Bob length",        full:35,    single:6,    mixed:70,   links:{
+      full:  "https://buy.stripe.com/8x26oJ7eCaAidnWg646sw0f",
       single:"https://buy.stripe.com/4gM5kF1UidMubfO5rq6sw06",
-      mixed: "https://buy.stripe.com/eVq5kFbuSeQy0Ba2fe6sw08" } },
-  { len:16, label:"Bra-strap length",  full:44.99, single:7,    mixed:60,   links:{
-      full:  "https://buy.stripe.com/cNi4gBdD06k22Ji0766sw05",
+      mixed: "https://buy.stripe.com/5kQfZj56ubEm97G2fe6sw0j" } },
+  { len:16, label:"Bra-strap length",  full:40,    single:7,    mixed:80,   links:{
+      full:  "https://buy.stripe.com/8x228t2YmcIqgA80766sw0e",
       single:"https://buy.stripe.com/28EcN77eCaAi6Zy2fe6sw04",
-      mixed: "https://buy.stripe.com/eVq28taqOcIqcjS8DC6sw0a" } },
-  { len:22, label:"Lower-back length", full:47.99, single:8,    mixed:65,   links:{
-      full:  "https://buy.stripe.com/14A4gB56u0ZIes09HG6sw03",
+      mixed: "https://buy.stripe.com/7sY5kF6ay7o6cjS4nm6sw0i" } },
+  { len:22, label:"Lower-back length", full:40,    single:8,    mixed:80,   links:{
+      full:  "https://buy.stripe.com/14AdRbcyWfUC3Nm4nm6sw0d",
       single:"https://buy.stripe.com/28EdRb0QefUC6Zy9HG6sw02",
-      mixed: "https://buy.stripe.com/cNidRb8iGcIq6Zy8DC6sw09" } },
-  { len:24, label:"Bum length",        full:49.99, single:8.99, mixed:65, links:{
-      full:  "https://buy.stripe.com/eVq28t2Ym7o61FecTS6sw01",
+      mixed: "https://buy.stripe.com/bJe00l56ugYGcjScTS6sw0h" } },
+  { len:24, label:"Bum length",        full:45,    single:8.99, mixed:90, links:{
+      full:  "https://buy.stripe.com/8x24gBfL823Mes0cTS6sw0c",
       single:"https://buy.stripe.com/6oU9AVcyWaAiabK2fe6sw00",
-      mixed: "https://buy.stripe.com/4gMdRbgPc9we3Nm8DC6sw0b" } },
+      mixed: "https://buy.stripe.com/bJeaEZcyWbEm83C9HG6sw0g" } },
 ];
 
 /* Colours: [name, root colour, tip colour]. Two-tone colours blend root → tip. */
@@ -414,24 +456,24 @@ let L = LENGTHS[1], pack = "full", colour = null, picks = [];
 function render(){
   $("#lengths").innerHTML = LENGTHS.map(o=>`<button class="opt" data-len="${o.len}" aria-pressed="${o===L}"><b>${o.len}"</b><small>${o.label}</small></button>`).join("");
   $("#packs").innerHTML = `
-    <button class="opt" data-pack="full" aria-pressed="${pack==="full"}"><b>Full head</b><small>10 packs · ${money(L.full)}</small></button>
-    <button class="opt" data-pack="mixed" aria-pressed="${pack==="mixed"}"><b>Mixed bundle</b><small>2 colours · min 4 each</small></button>
-    <button class="opt" data-pack="single" aria-pressed="${pack==="single"}"><b>Extra packs</b><small>${money(L.single)} each</small></button>`;
-  $("#price").innerHTML = pack==="full" ? `${money(L.full)}<small>for 10 packs</small>`
-    : pack==="mixed" ? `${money(L.mixed)}<small>mixed bundle · 2 colours, min 4 packs each</small>`
-    : `${money(L.single)}<small>per pack</small>`;
+    <button class="opt" data-pack="full" aria-pressed="${pack==="full"}"><b>8 packs</b><small>${money(L.full)}</small></button>
+    <button class="opt" data-pack="mixed" aria-pressed="${pack==="mixed"}"><b>Mixed bundle</b><small>2 colours · 8 packs each · ${money(L.mixed)}</small></button>`;
+  $("#price").innerHTML = pack==="full" ? `${money(L.full)}<small>for 8 packs</small>`
+    : `${money(L.mixed)}<small>for 2 colours · 8 packs of each</small>`;
   const link = L.links[pack];
   const label = pack==="full" ? money(L.full)
-    : pack==="mixed" ? money(L.mixed)
-    : money(L.single);
+    : money(L.mixed);
   $("#buyBtn").innerHTML = link
     ? `<a class="btn" style="width:100%" href="${esc(link)}" target="_blank" rel="noopener">Buy now · ${label}</a>`
     : `<button class="btn" style="width:100%" disabled>Coming soon</button>`;
+  $("#packTip").innerHTML = pack==="full"
+    ? `<b>💡 Doing a full head?</b> I recommend 10 packs, so 2 bundles (16 packs) for ${money(L.full*2)}. Just set the quantity to 2 at checkout.`
+    : `<b>💡 Good to know:</b> 16 packs is plenty for a full head.`;
   $("#colHint").textContent = pack==="mixed"
-    ? "Tap two colours to preview them. You'll pick both colours and your split (at least 4 packs each) at checkout. Colours on screen are a guide."
+    ? (picks.length===2 ? "You've chosen your two colours. Tap one again to swap it. " : "Tap up to two colours to preview them (8 packs of each). ") + "You'll confirm both colours at checkout. Colours on screen are a guide."
     : "Tap a colour to preview it. You'll choose your colour at checkout. Colours on screen are a guide.";
   $("#secureNote").textContent = pack==="mixed"
-    ? "Secure checkout by Stripe. Choose your two colours and tell me your split (at least 4 packs of each) at checkout."
+    ? "Secure checkout by Stripe. Choose your two colours (8 packs of each) and your delivery on the next page."
     : "Secure checkout by Stripe. You'll choose your colour and delivery, and can change the quantity on the next page.";
 }
 function renderColours(){
@@ -441,7 +483,8 @@ function renderColours(){
     const bg = pic(n) ? `background-image:url('${esc(pic(n))}'), linear-gradient(160deg, ${a} 35%, ${b} 75%)`
                       : `background:linear-gradient(160deg, ${a} 35%, ${b} 75%)`;
     const on = mixed ? picks.includes(n) : colour===n;
-    return `<button class="col" data-col="${esc(n)}" aria-pressed="${on}"><i style="${bg}"></i>${esc(n)}</button>`;
+    const full = mixed && picks.length>=2 && !on;   // 2 colours max in a mixed bundle
+    return `<button class="col" data-col="${esc(n)}" aria-pressed="${on}"${full?' disabled title="Two colours already chosen"':''}><i style="${bg}"></i>${esc(n)}</button>`;
   }).join("");
   const c = COLOURS.find(x=>x[0]===colour);
   $("#art").innerHTML = `<span class="tag">Available Now 🟢</span>`
@@ -458,10 +501,11 @@ $("#packs").addEventListener("click",e=>{ const b=e.target.closest("[data-pack]"
 $("#colours").addEventListener("click",e=>{ const b=e.target.closest("[data-col]"); if(!b) return;
   const n=b.dataset.col;
   if(pack==="mixed"){
-    picks = picks.includes(n) ? picks.filter(x=>x!==n) : [...picks.slice(-1), n];   // max 2 colours
+    if(!picks.includes(n) && picks.length>=2) return;   // max 2 colours
+    picks = picks.includes(n) ? picks.filter(x=>x!==n) : [...picks, n];
     colour = picks[picks.length-1] || null;
   } else { colour = colour===n ? null : n; }
-  renderColours(); });
+  renderColours(); render(); });
 
 /* modal (thank-you screen) */
 let lastFocus=null;
@@ -490,6 +534,21 @@ function checkThanks(){
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
 }
 window.addEventListener("hashchange",checkThanks);
+
+/* promo banner */
+(function promoBanner(){
+  const p = STORE.promo, btn = $("#promo");
+  if(!p || !p.code){ btn.remove(); return; }
+  const item = `<span class="promo-item"><span class="bolt" aria-hidden="true">🎄</span>${esc(p.message)} <span class="code">${esc(p.code)}</span> ${esc(p.after)}</span>`;
+  const set = item.repeat(4);
+  $("#promoSet").innerHTML = set; $("#promoSet2").innerHTML = set;
+  btn.addEventListener("click", async ()=>{
+    try{ await navigator.clipboard.writeText(p.code); }
+    catch(e){ const t=document.createElement("textarea"); t.value=p.code; document.body.appendChild(t); t.select();
+      try{ document.execCommand("copy"); }catch(_){} t.remove(); }
+    btn.classList.add("copied"); clearTimeout(btn._t); btn._t=setTimeout(()=>btn.classList.remove("copied"),1800);
+  });
+})();
 
 $("#yr").textContent=new Date().getFullYear();
 $("#bookNow").href=STORE.bookingUrl;

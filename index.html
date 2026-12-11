@@ -113,25 +113,6 @@
   .tag { background: rgba(196,137,154,0.15); color: var(--rose); border: 1px solid rgba(196,137,154,0.3); border-radius: 100px; padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 500; }
 
   #services-wrap { background: var(--ivory); }
-  .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; flex-wrap: wrap; gap: 1.5rem; }
-  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-  .service-card { background: #fff; border-radius: 1.5rem; padding: 2rem; border: 1px solid rgba(196,137,154,0.15); transition: transform 0.25s, box-shadow 0.25s; cursor: pointer; position: relative; overflow: hidden; }
-  .service-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(45,27,46,0.1); }
-  .service-card.featured { background: var(--plum); border-color: transparent; grid-row: span 2; }
-  .service-card.featured .service-name, .service-card.featured .service-desc, .service-card.featured .service-duration { color: var(--champagne); }
-  .service-card.featured .service-price { color: var(--rose); }
-  .service-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(196,137,154,0.12); display: flex; align-items: center; justify-content: center; margin-bottom: 1.2rem; font-size: 1.4rem; }
-  .service-card.featured .service-icon { background: rgba(196,137,154,0.2); }
-  .service-name { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 600; color: var(--plum); margin-bottom: 0.5rem; }
-  .service-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.2rem; }
-  .service-footer { display: flex; justify-content: space-between; align-items: center; }
-  .service-price { font-size: 1.3rem; font-weight: 700; color: var(--plum); font-family: 'Playfair Display', serif; min-height: 1.6rem; }
-  .service-price.price-loading { font-size: 0.85rem; font-weight: 500; font-family: 'DM Sans', sans-serif; opacity: 0.55; }
-  .service-duration { font-size: 0.78rem; color: var(--muted); }
-  .service-book-btn { background: var(--rose); color: #fff; border: none; padding: 0.55rem 1.2rem; border-radius: 100px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; }
-  .service-book-btn:hover { background: var(--rose-dark); }
-  .service-card.featured .service-book-btn { background: var(--champagne); color: var(--plum); }
-  .service-card.featured .service-book-btn:hover { background: #fff; }
 
   #portfolio-wrap { background: var(--plum); }
   #portfolio .section-title { color: var(--champagne); }
@@ -183,38 +164,80 @@
   .step-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 600; color: var(--plum); margin-bottom: 0.4rem; }
   .step-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; }
 
-  .category-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; max-height: 120px; overflow-y: auto; padding-bottom: 0.5rem; }
-  .category-tabs::-webkit-scrollbar { width: 4px; height: 4px; }
-  .category-tabs::-webkit-scrollbar-track { background: transparent; }
-  .category-tabs::-webkit-scrollbar-thumb { background: rgba(196,137,154,0.3); border-radius: 4px; }
-  .cat-tab { background: var(--ivory); color: var(--muted); border: 1.5px solid rgba(196,137,154,0.2); border-radius: 100px; padding: 0.4rem 0.9rem; font-size: 0.78rem; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap; }
-  .cat-tab.active, .cat-tab:hover { background: var(--plum); color: var(--champagne); border-color: var(--plum); }
+  /* ── SERVICE CATEGORIES ("Choose Your Service" on the homepage + Step 1 of booking) ── */
+  #services-wrap { position: relative; overflow: hidden; }
+  #services-wrap::before, #services-wrap::after { content: ''; position: absolute; border-radius: 50%; border: 1px solid rgba(196,137,154,0.28); pointer-events: none; }
+  #services-wrap::before { width: 560px; height: 560px; top: -380px; left: -220px; }
+  #services-wrap::after  { width: 460px; height: 460px; top: -150px; right: -330px; }
+  #services { position: relative; z-index: 1; max-width: 1340px; }
+  .choose-head { text-align: center; margin-bottom: 3rem; }
+  .choose-title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; color: var(--plum); font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.05; letter-spacing: -0.01em; }
+  .choose-swash { display: block; width: min(340px, 62%); height: 14px; margin: 0.7rem auto 1.3rem; color: var(--rose); }
+  .choose-sub { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--plum); }
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; align-items: start; }
 
-  /* ── Scroll cue for the service list (esp. mobile, where scrollbars are hidden) ── */
-  .cat-tabs-wrap { position: relative; }
-  .cat-tabs-wrap .category-tabs { margin-bottom: 0; }
-  .cat-tabs-wrap::after {
-    content: '';
-    position: absolute; left: 0; right: 6px; bottom: 0;
-    height: 34px;
-    background: linear-gradient(to top, #fff 25%, rgba(255,255,255,0));
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .cat-tabs-wrap.at-end::after { opacity: 0; }
-  .cat-scroll-hint {
-    display: none;
-    text-align: center;
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--rose);
-    letter-spacing: 0.03em;
-    margin: 0.3rem 0 1rem;
-    transition: opacity 0.25s ease;
-    animation: catHintBob 1.6s ease-in-out infinite;
-  }
-  .cat-scroll-hint.at-end { opacity: 0; }
-  @keyframes catHintBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  .cat-card { --cat-fg: var(--plum); --cat-row-bg: var(--ivory); --cat-row-border: rgba(196,137,154,0.28); --cat-accent: var(--rose-dark);
+    background: #fff; color: var(--cat-fg); border: 1px solid rgba(196,137,154,0.18); border-radius: 1.4rem; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(45,27,46,0.08); transition: box-shadow 0.25s, transform 0.25s; }
+  .cat-card.plum { --cat-fg: var(--champagne); --cat-row-bg: rgba(255,255,255,0.07); --cat-row-border: rgba(232,213,183,0.2); --cat-accent: #F2B8CC;
+    background: linear-gradient(135deg, #5E2353 0%, #3E1739 100%); border-color: transparent; }
+  .cat-card:hover { box-shadow: 0 16px 40px rgba(45,27,46,0.16); transform: translateY(-2px); }
+  .cat-card.open { box-shadow: 0 18px 44px rgba(45,27,46,0.18); }
+  .cat-head { display: flex; align-items: center; gap: 1.1rem; width: 100%; padding: 0.85rem; background: none; border: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .cat-head:focus-visible { outline: 2px solid var(--rose); outline-offset: -4px; border-radius: 1.4rem; }
+  .cat-thumb { flex: 0 0 auto; width: clamp(96px, 34%, 150px); aspect-ratio: 1.05; border-radius: 1rem; overflow: hidden;
+    background: linear-gradient(145deg, #4a2850, #6b3a5d); display: flex; align-items: center; justify-content: center;
+    color: rgba(232,213,183,0.75); font-family: 'Playfair Display', serif; font-style: italic; font-size: 2rem; }
+  .cat-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+  .cat-rule { align-self: stretch; width: 1px; margin: 1.1rem 0; background: currentColor; opacity: 0.3; flex-shrink: 0; }
+  .cat-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .cat-name { font-family: 'Playfair Display', serif; font-weight: 600; font-size: clamp(1.1rem, 1.55vw, 1.38rem); line-height: 1.2; }
+  .cat-card.plum .cat-name { color: #fff; }
+  .cat-meta { font-size: 0.78rem; opacity: 0.72; }
+  .cat-pick { font-size: 0.8rem; font-weight: 600; color: var(--cat-accent); }
+  .cat-badge { background: #F2B8CC; color: var(--plum); border-radius: 100px; padding: 0.3rem 0.85rem; line-height: 1.3; font-size: 0.76rem; font-weight: 600; font-family: 'DM Sans', sans-serif; }
+  .cat-chev { flex-shrink: 0; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease; }
+  .cat-chev svg { width: 22px; height: 22px; }
+  .cat-card.open .cat-chev { transform: rotate(90deg); }
+  .cat-card.soon .cat-head { cursor: default; }
+  .cat-card.soon .cat-chev { opacity: 0.3; }
+  .cat-card.soon:hover { transform: none; }
+  .cat-drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+  .cat-card.open .cat-drop { grid-template-rows: 1fr; }
+  .cat-drop-inner { overflow: hidden; min-height: 0; }
+  .cat-styles { padding: 0.1rem 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .style-row { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.78rem 1rem; border-radius: 0.8rem;
+    background: var(--cat-row-bg); border: 1px solid var(--cat-row-border); color: inherit; font: inherit; text-align: left; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .style-row:hover, .style-row:focus-visible { border-color: var(--rose); outline: none; }
+  .style-name { flex: 1; min-width: 0; font-weight: 600; font-size: 0.92rem; }
+  .style-from { font-size: 0.8rem; opacity: 0.75; white-space: nowrap; }
+  .style-go { font-size: 0.78rem; font-weight: 600; color: var(--cat-accent); white-space: nowrap; }
+  .style-row.selected { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .style-row.selected .style-go { color: #fff; }
+  .cat-empty { font-size: 0.85rem; opacity: 0.75; font-style: italic; padding: 0.3rem 0.2rem 0.1rem; }
+
+  /* compact version used inside the booking form */
+  .cat-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+  .cat-list .cat-card { border-radius: 1rem; box-shadow: none; }
+  .cat-list .cat-card:hover { transform: none; box-shadow: 0 6px 18px rgba(45,27,46,0.1); }
+  .cat-list .cat-head { padding: 0.55rem; gap: 0.8rem; }
+  .cat-list .cat-head:focus-visible { border-radius: 1rem; }
+  .cat-list .cat-thumb { width: 64px; aspect-ratio: 1; border-radius: 0.7rem; font-size: 1.3rem; }
+  .cat-list .cat-rule { margin: 0.55rem 0; }
+  .cat-list .cat-text { gap: 0.25rem; }
+  .cat-list .cat-name { font-size: 1rem; }
+  .cat-list .cat-badge { padding: 0.18rem 0.65rem; font-size: 0.7rem; }
+  .cat-list .cat-chev svg { width: 18px; height: 18px; }
+  .cat-list .cat-styles { padding: 0 0.55rem 0.7rem; }
+  .cat-list .style-row { padding: 0.68rem 0.9rem; }
+  .cat-list .cat-card.has-pick:not(.plum) { border-color: var(--rose); }
+
+  .svc-pick-hint { text-align: center; color: var(--muted); font-size: 0.85rem; font-style: italic; padding: 0.4rem 0 0.6rem; }
+  .chosen-head { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.3rem 0 0.8rem; padding-top: 0.9rem; border-top: 1px solid rgba(196,137,154,0.2); }
+  .chosen-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); }
+  .chosen-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; color: var(--plum); }
+  .chosen-cat { font-size: 0.78rem; color: var(--muted); }
 
   .service-panels { position: relative; }
   .service-panel { display: none; }
@@ -430,8 +453,7 @@
     .hero-portrait { display: none; }
     #about { grid-template-columns: 1fr; }
     .about-img-grid { display: none; }
-    .services-grid { grid-template-columns: 1fr 1fr; }
-    .service-card.featured { grid-row: span 1; }
+    .cat-grid { grid-template-columns: 1fr 1fr; }
     #booking { grid-template-columns: 1fr; }
     .booking-form-card { position: static; }
     .reviews-grid { grid-template-columns: 1fr 1fr; }
@@ -442,7 +464,12 @@
   }
   @media (max-width: 600px) {
     section { padding: 4rem 1.2rem; }
-    .services-grid { grid-template-columns: 1fr; }
+    .cat-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .choose-head { margin-bottom: 2rem; }
+    .choose-sub { font-size: 0.68rem; letter-spacing: 0.2em; line-height: 1.7; }
+    .cat-thumb { width: 104px; }
+    .cat-rule { margin: 0.9rem 0; }
+    .cat-name { font-size: 1.15rem; }
     .reviews-grid { grid-template-columns: 1fr; }
     .time-slots { grid-template-columns: repeat(2, 1fr); }
     footer { flex-direction: column; text-align: center; }
@@ -453,8 +480,6 @@
     .carousel-arrow { width: 38px; height: 38px; font-size: 1.3rem; }
     .carousel-arrow.prev { left: 0.6rem; }
     .carousel-arrow.next { right: 0.6rem; }
-    /* a little more room on phones so more styles are visible at once */
-    .category-tabs { max-height: 150px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -542,79 +567,17 @@
 </div>
 
 <!-- SERVICES -->
-<!-- "from £…" prices are filled in from the admin portal (Services & prices).
-     The data-cat on each price must match the service name in admin exactly. -->
+<!-- Categories, their photos and "Coming soon" status come from admin → Services & prices → Categories.
+     The styles inside each category (and their "from £…" prices) come from the services in admin. -->
 <div id="services-wrap">
   <section id="services">
-    <div class="services-header">
-      <div>
-        <span class="section-eyebrow">Services</span>
-        <h2 class="section-title">What I Offer</h2>
-        
-      </div>
-      <a href="#booking-wrap" class="btn-primary">Book Now</a>
+    <div class="choose-head">
+      <h2 class="choose-title">Choose Your Service</h2>
+      <svg class="choose-swash" viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 90 2, 250 2, 336 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <p class="choose-sub">Select a category to explore available styles</p>
     </div>
-    <div class="services-grid">
-      <div class="service-card featured">
-        <div class="service-icon">✨</div>
-        <div class="service-name">Boho Braids &amp; Twists</div>
-        <div class="service-desc">Our most popular style — effortlessly free-flowing with added texture and bohemian charm.</div>
-        <div class="service-footer">
-          <div>
-            <div class="service-price price-loading" data-cat="Boho Braids/Twists">Loading price…</div>
-            <div class="service-duration">~3–8 hours depending on size</div>
-          </div>
-          <button class="service-book-btn" onclick="bookService('Boho Braids/Twists')">Book</button>
-        </div>
-      </div>
-      <div class="service-card">
-        <div class="service-icon">💫</div>
-        <div class="service-name">Knotless Braids &amp; Twists</div>
-        <div class="service-desc">Gentle on your edges, stunning in style. A classic elevated look with a pain-free install.</div>
-        <div class="service-footer">
-          <div>
-            <div class="service-price price-loading" data-cat="Knotless Braids/Twists">Loading price…</div>
-            <div class="service-duration">~2–7 hours depending on size</div>
-          </div>
-          <button class="service-book-btn" onclick="bookService('Knotless Braids/Twists')">Book</button>
-        </div>
-      </div>
-      <div class="service-card">
-        <div class="service-icon">🌸</div>
-        <div class="service-name">Goddess Braids &amp; Twists</div>
-        <div class="service-desc">Bold, sculptural styles with human hair included. Statement-making protective styles that last.</div>
-        <div class="service-footer">
-          <div>
-            <div class="service-price price-loading" data-cat="Goddess Braids/Twists">Loading price…</div>
-            <div class="service-duration">~3–7.5 hours depending on size</div>
-          </div>
-          <button class="service-book-btn" onclick="bookService('Goddess Braids/Twists')">Book</button>
-        </div>
-      </div>
-      <div class="service-card">
-        <div class="service-icon">🪡</div>
-        <div class="service-name">Fulani French Curls</div>
-        <div class="service-desc">A timeless braided style with soft flowing curls. Elegant, lightweight, and perfect for making a statement.</div>
-        <div class="service-footer">
-          <div>
-            <div class="service-price price-loading" data-cat="Fulani French Curls">Loading price…</div>
-            <div class="service-duration">~4-7hours depending on size</div>
-          </div>
-          <button class="service-book-btn" onclick="bookService('Fulani French Curls')">Book</button>
-        </div>
-      </div>
-      <div class="service-card">
-        <div class="service-icon">💅🏽</div>
-        <div class="service-name">Feed In / Stitch Braids</div>
-        <div class="service-desc">Clean parts, flawless lines, and a sleek finish. Precision-braided for a natural look that lasts</div>
-        <div class="service-footer">
-          <div>
-            <div class="service-price price-loading" data-cat="Feed In / Stitch Braids">Loading price…</div>
-            <div class="service-duration">~1h 30m-4 hours depending on size</div>
-          </div>
-          <button class="service-book-btn" onclick="bookService('Feed In / Stitch Braids')">Book</button>
-        </div>
-      </div>
+    <div class="cat-grid" id="cat-grid">
+      <div class="svc-load-msg" style="grid-column:1/-1">Loading styles &amp; latest prices…</div>
     </div>
   </section>
 </div>
@@ -739,11 +702,8 @@
       <!-- Step 1: Service -->
       <div class="form-step active" id="step-1">
         <div class="step-title">Choose your service</div>
-        <div class="step-sub">Select a style, then choose your preferred size</div>
-        <div class="cat-tabs-wrap">
-          <div class="category-tabs" id="cat-tabs"></div>
-        </div>
-        <div class="cat-scroll-hint" id="cat-scroll-hint">Scroll for more styles ▾</div>
+        <div class="step-sub">Open a category, pick your style, then choose your size</div>
+        <div class="cat-list" id="cat-list"></div>
         <div class="service-panels" id="service-panels">
           <div class="svc-load-msg">Loading styles &amp; latest prices…</div>
         </div>
@@ -766,23 +726,14 @@
           </div>
 
           <div class="addon-group hidden" id="addon-curl">
-            <div class="addon-group-title">Curl Specification</div>
+            <div class="addon-group-title">Curl Pattern</div>
+            <div class="addon-free-note" style="margin-bottom:0.5rem">Hair is included in your style price — just pick your pattern</div>
             <div class="addon-chips" id="curl-chips"></div>
-          </div>
-
-          <div class="addon-group hidden" id="addon-miracle-knots-hair">
-            <div class="addon-group-title">Miracle Knots Hair | 4 Bundles</div>
-            <div class="addon-chips" id="miracle-knots-hair-chips"></div>
           </div>
 
           <div class="addon-group hidden" id="addon-fulani-upgrade">
             <div class="addon-group-title">Style Upgrade</div>
             <div class="addon-chips" id="fulani-upgrade-chips"></div>
-          </div>
-
-          <div class="addon-group hidden" id="addon-frenchcurl-hair">
-            <div class="addon-group-title">Braiding Hair</div>
-            <div class="addon-chips" id="frenchcurl-hair-chips"></div>
           </div>
 
           <div class="addon-total-bar" id="addon-total-bar" style="display:none">
@@ -802,6 +753,7 @@
           <div id="photo-filename" style="font-size:0.78rem;color:var(--muted);margin-top:0.4rem;"></div>
         </div>
         -->
+        <div class="form-error" id="svc-error">Please choose a style and size to continue.</div>
         <div class="form-nav">
           <button class="btn-next" onclick="goToStep(2)">Choose date &amp; time →</button>
         </div>
@@ -1209,17 +1161,21 @@
      - Availability keeps the last-known value if the refresh comes back empty. */
   window.kshoRefreshBookingData = async () => {
     try {
-      const [svcs, availability, priority] = await Promise.all([
+      const [svcs, availability, priority, categories] = await Promise.all([
         loadCol('services'),
         loadDoc('settings', 'availability'),
-        loadDoc('settings', 'priority')
+        loadDoc('settings', 'priority'),
+        loadDoc('settings', 'categories')
       ]);
       window.KSHO = window.KSHO || {};
       const hadServices = !!(svcs && svcs.length);
       if (hadServices) window.KSHO.services = svcs.filter(s => !s.hidden);
       // Only trust the priority result when the settings read actually worked
       // (availability came back), so a network blip can't switch the lock off.
-      if (availability) window.KSHO.priority = priority || null;
+      if (availability) {
+        window.KSHO.priority = priority || null;
+        if (categories) window.KSHO.categories = categories;
+      }
       window.KSHO.availability = availability || window.KSHO.availability || null;
       return {
         ok: true,
@@ -1237,13 +1193,13 @@
      and ALWAYS announce "ready" — even on failure — so the page never
      hangs or falls back to old prices. */
   (async () => {
-    let svcs = [], pf = [], revs = [], content = null, settings = null, availability = null, addons = null, priority = null;
+    let svcs = [], pf = [], revs = [], content = null, settings = null, availability = null, addons = null, priority = null, categories = null;
     try {
-      [svcs, pf, revs, content, settings, availability, addons, priority] = await Promise.all([
+      [svcs, pf, revs, content, settings, availability, addons, priority, categories] = await Promise.all([
         loadCol('services'), loadCol('portfolio'), loadReviews(),
         loadDoc('content','main'), loadDoc('settings','main'),
         loadDoc('settings','availability'), loadDoc('settings','addons'),
-        loadDoc('settings','priority')
+        loadDoc('settings','priority'), loadDoc('settings','categories')
       ]);
     } catch (e) {
       console.warn('Live data failed to load:', e);
@@ -1256,7 +1212,8 @@
       settings:  settings || null,
       availability: availability || null,
       addons:    addons || null,
-      priority:  priority || null
+      priority:  priority || null,
+      categories: categories || null
     };
     window.__kshoReady = true;
     window.dispatchEvent(new Event('ksho:ready'));
@@ -1454,9 +1411,11 @@ async function submitReview() {
   }
 }
 
-function bookService(catName) {
-  const idx = SERVICES.findIndex(s => s.cat === catName);
-  if (idx > -1) selectCat(idx);
+/* Called from the "Choose Your Service" cards: pre-selects the style in the booking form */
+function bookServiceIdx(i) {
+  if (!SERVICES[i]) return;
+  selectCat(i);
+  if (document.getElementById('step-1').classList.contains('active') === false) goToStep(1);
   document.querySelector('#booking-wrap').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -1620,7 +1579,7 @@ function initCarousel() {
    ============================================================ */
 let SERVICES = [];
 
-let selectedCat  = 0;
+let selectedCat  = -1; // index into SERVICES; -1 = nothing picked yet
 let selectedSize = {};
 let payMode      = 'deposit';
 let calYear, calMonth;
@@ -1630,7 +1589,9 @@ let selectedDateY = null, selectedDateM = null, selectedDateD = null; // numeric
 let selectedSlot = null; // { start, end, fees:[{kind,label,amount}], ... } for the picked time
 let quotedDateSurcharge = null; // date charge shown to the customer on the confirm step
 
-const addonState = { length: null, colourMix: null, freestyle: null, curl: {}, miracleKnotsHair: null, fulaniUpgrade: null, frenchCurlHair: null, colour: null };
+/* Bundle prices are no longer charged as add-ons: where hair is included it's part of the
+   service price. "Curl Pattern" is kept as a free choice so I know which hair to prepare. */
+const addonState = { length: null, colourMix: null, freestyle: null, curl: null, fulaniUpgrade: null, colour: null };
 
 /* Add-ons (and their prices) come ONLY from admin → Add-ons & colours
    (Firestore settings/addons). If nothing is saved there, no add-ons show. */
@@ -1647,14 +1608,212 @@ function getBookingFee() {
   return isFinite(n) ? n : null;
 }
 
-/* Fills in the "from £…" price on each Services card from the live admin prices */
-function renderServiceCardPrices() {
-  document.querySelectorAll('.service-price[data-cat]').forEach(el => {
-    const svc = SERVICES.find(s => s.cat === el.dataset.cat);
-    const prices = svc ? (svc.sizes || []).map(sz => Number(sz.price)).filter(p => isFinite(p) && p > 0) : [];
-    el.classList.remove('price-loading');
-    el.textContent = prices.length ? 'from £' + Math.min.apply(null, prices) : '';
+/* ============================================================
+   SERVICE CATEGORIES
+   ------------------------------------------------------------
+   The seven categories below are the defaults. Their name, photo,
+   "Coming soon" status and badge can be changed in admin →
+   Services & prices → Categories (Firestore settings/categories).
+   Each service is put in a category in admin (the service's
+   "group" field). Services saved before categories existed are
+   sorted automatically using LEGACY_GROUP_BY_CAT until they're
+   saved with a category in admin.
+   ============================================================ */
+const DEFAULT_CATEGORIES = [
+  { key: 'braids-bundles', label: 'Braiding Services (Bundles Included)',    img: 'Img/categories/braids-bundles.jpg', status: 'live', badge: '' },
+  { key: 'braids-own',     label: 'Braiding Services (No Bundles Included)', img: 'Img/categories/braids-own.jpg',     status: 'live', badge: '' },
+  { key: 'french-curl',    label: 'French Curl Collection',                  img: 'Img/categories/french-curl.jpg',    status: 'live', badge: '' },
+  { key: 'sewin-hair',     label: 'Sew-In Services (Hair Included)',         img: 'Img/categories/sewin-hair.jpg',     status: 'live', badge: '' },
+  { key: 'sewin-own',      label: 'Sew-In Services (No Hair Included)',      img: 'Img/categories/sewin-own.jpg',      status: 'live', badge: '' },
+  { key: 'male',           label: 'Male Hairstyles',                         img: 'Img/categories/male.jpg',           status: 'soon', badge: '' },
+  { key: 'children',       label: 'Children’s Hairstyles (Ages 3–10)', img: 'Img/categories/children.jpg',   status: 'soon', badge: '' }
+];
+/* Any service whose category can't be worked out still shows, under this heading */
+const OTHER_CATEGORY = { key: 'other', label: 'More Styles', img: '', status: 'live', badge: '' };
+const LEGACY_GROUP_BY_CAT = {
+  'Goddess Braids/Twists':         'braids-bundles',
+  'Boho Braids/Twists':            'braids-bundles',
+  'Kinky Twists':                  'braids-bundles',
+  'Miracle Knots (Hair Provided)': 'braids-bundles',
+  'Knotless Braids/Twists':        'braids-own',
+  'Fulani Braids/Twists':          'braids-own',
+  'Feed In / Stitch Braids':       'braids-own',
+  'Miracle Knots (Own Hair)':      'braids-own',
+  'Natural Hair Braids/Twists':    'braids-own',
+  'French Curls':                  'french-curl',
+  'Boho French Curls':             'french-curl',
+  'Fulani French Curls':           'french-curl',
+  'Feed In + Sew In':              'sewin-own',
+  'Wig Cornrows':                  'sewin-own'
+};
+function serviceGroup(svc) { return (svc && (svc.group || LEGACY_GROUP_BY_CAT[svc.cat])) || 'other'; }
+function getCategories() {
+  const saved = window.KSHO && window.KSHO.categories;
+  const byKey = {};
+  ((saved && Array.isArray(saved.list)) ? saved.list : []).forEach(c => { if (c && c.key) byKey[c.key] = c; });
+  return DEFAULT_CATEGORIES.map(d => {
+    const o = byKey[d.key] || {};
+    return {
+      key: d.key,
+      label: (o.label || '').trim() || d.label,
+      img: (o.img != null ? String(o.img).trim() : d.img),
+      status: ['live', 'soon', 'hidden'].includes(o.status) ? o.status : d.status,
+      badge: (o.badge != null ? String(o.badge).trim() : d.badge)
+    };
   });
+}
+function categoryOf(svc) {
+  const k = serviceGroup(svc);
+  return getCategories().find(c => c.key === k) || OTHER_CATEGORY;
+}
+/* A style can only be booked while its category is live */
+function categoryBookable(svc) { return categoryOf(svc).status === 'live'; }
+
+/* Categories (minus hidden ones) with the styles that belong in each */
+function categoryGroups() {
+  const cats = getCategories();
+  const out = cats.filter(c => c.status !== 'hidden').map(c => ({ cat: c, items: [] }));
+  const other = { cat: OTHER_CATEGORY, items: [] };
+  SERVICES.forEach((svc, idx) => {
+    const k = serviceGroup(svc);
+    const g = out.find(x => x.cat.key === k);
+    if (g) g.items.push({ svc, idx });
+    else if (!cats.some(c => c.key === k)) other.items.push({ svc, idx });
+    // (styles in a hidden category aren't shown)
+  });
+  if (other.items.length) out.push(other);
+  return out;
+}
+function svcFromPrice(svc) {
+  const prices = (svc.sizes || []).map(z => Number(z.price)).filter(p => isFinite(p) && p > 0);
+  return prices.length ? Math.min.apply(null, prices) : null;
+}
+
+const CAT_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+
+function catThumb(cat) {
+  const t = document.createElement('span');
+  t.className = 'cat-thumb';
+  const initial = (cat.label || '?').trim().charAt(0);
+  if (cat.img) {
+    const img = document.createElement('img');
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.onerror = () => { img.remove(); t.textContent = initial; };
+    img.src = cat.img;
+    t.appendChild(img);
+  } else {
+    t.textContent = initial;
+  }
+  return t;
+}
+
+/* Builds the expandable category cards.
+   opts.compact = true  → the slim list inside the booking form (rows select the style)
+   opts.compact = false → the large homepage cards (rows jump to the booking form) */
+function buildCategoryList(container, opts) {
+  container.innerHTML = '';
+  categoryGroups().forEach((g, gi) => {
+    const cat = g.cat, items = g.items;
+    const soon = cat.status === 'soon';
+    const picked = opts.compact ? items.find(it => it.idx === selectedCat) : null;
+
+    const card = document.createElement('div');
+    card.className = 'cat-card ' + (gi % 2 === 0 ? 'plum' : 'light') + (soon ? ' soon' : '') + (picked ? ' has-pick' : '');
+    card.dataset.key = cat.key;
+
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'cat-head';
+    const dropId = opts.idPrefix + '-' + cat.key;
+    if (soon) head.setAttribute('aria-disabled', 'true');
+    else { head.setAttribute('aria-controls', dropId); head.setAttribute('aria-expanded', 'false'); }
+
+    const rule = document.createElement('span'); rule.className = 'cat-rule';
+    const text = document.createElement('span'); text.className = 'cat-text';
+    const name = document.createElement('span'); name.className = 'cat-name'; name.textContent = cat.label;
+    text.appendChild(name);
+
+    const badgeTxt = soon ? (cat.badge || 'Coming soon') : cat.badge;
+    if (picked) {
+      const pk = document.createElement('span'); pk.className = 'cat-pick';
+      pk.textContent = '✓ ' + picked.svc.cat;
+      text.appendChild(pk);
+    } else if (badgeTxt) {
+      const b = document.createElement('span'); b.className = 'cat-badge'; b.textContent = badgeTxt;
+      text.appendChild(b);
+    } else if (opts.compact && items.length) {
+      const m = document.createElement('span'); m.className = 'cat-meta';
+      m.textContent = items.length + (items.length === 1 ? ' style' : ' styles');
+      text.appendChild(m);
+    }
+    const chev = document.createElement('span'); chev.className = 'cat-chev'; chev.innerHTML = CAT_CHEV;
+    head.append(catThumb(cat), rule, text, chev);
+    card.appendChild(head);
+
+    if (!soon) {
+      const drop = document.createElement('div'); drop.className = 'cat-drop'; drop.id = dropId;
+      const inner = document.createElement('div'); inner.className = 'cat-drop-inner';
+      const list = document.createElement('div'); list.className = 'cat-styles';
+      if (!items.length) {
+        const e = document.createElement('div'); e.className = 'cat-empty';
+        e.textContent = 'New styles coming soon — message me to enquire.';
+        list.appendChild(e);
+      }
+      items.forEach(it => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'style-row' + (opts.compact && it.idx === selectedCat ? ' selected' : '');
+        row.tabIndex = -1; // only focusable while the category is open
+        const from = svcFromPrice(it.svc);
+        row.innerHTML =
+          '<span class="style-name">' + escapeHtml(it.svc.cat) + '</span>' +
+          (from != null ? '<span class="style-from">from £' + escapeHtml(from) + '</span>' : '') +
+          (opts.compact
+            ? (it.idx === selectedCat ? '<span class="style-go">✓</span>' : '')
+            : '<span class="style-go">Book →</span>');
+        row.onclick = () => opts.onPick(it.idx);
+        list.appendChild(row);
+      });
+      inner.appendChild(list); drop.appendChild(inner); card.appendChild(drop);
+
+      head.onclick = () => {
+        const opening = !card.classList.contains('open');
+        container.querySelectorAll('.cat-card.open').forEach(c => setCatOpen(c, false));
+        if (opening) setCatOpen(card, true);
+      };
+    }
+    container.appendChild(card);
+  });
+}
+function setCatOpen(card, open) {
+  card.classList.toggle('open', open);
+  const head = card.querySelector('.cat-head');
+  if (head && head.hasAttribute('aria-expanded')) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  card.querySelectorAll('.style-row').forEach(r => { r.tabIndex = open ? 0 : -1; });
+}
+
+/* Homepage "Choose Your Service" grid */
+function renderCategoryGrid() {
+  const grid = document.getElementById('cat-grid');
+  if (!grid) return;
+  if (!SERVICES.length) {
+    grid.innerHTML = '<div class="svc-load-msg" style="grid-column:1/-1">Sorry — the styles couldn’t be loaded just now. ' +
+      '<a href="#" onclick="location.reload();return false;">Tap here to refresh</a>, or message me to book.</div>';
+    return;
+  }
+  buildCategoryList(grid, { idPrefix: 'cg', compact: false, onPick: bookServiceIdx });
+}
+/* Step 1 of the booking form */
+function renderBookingCategories() {
+  const list = document.getElementById('cat-list');
+  if (!list) return;
+  if (!SERVICES.length) { list.innerHTML = ''; return; }
+  buildCategoryList(list, { idPrefix: 'cb', compact: true, onPick: pickStyle });
+}
+function pickStyle(i) {
+  selectCat(i);
+  const panel = document.getElementById('panel-' + i);
+  if (panel) requestAnimationFrame(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
 }
 
 /* Category-specific overrides that live in code rather than the admin panel */
@@ -1724,47 +1883,12 @@ function toggleChipItem(el, groupKey, item) {
   recalcAddonTotal();
 }
 
-/* Curl Specification — supports selecting more than one bundle type, each with its own quantity */
-function buildCurlGroup(containerId, items) {
-  const wrap = document.getElementById(containerId);
-  wrap.innerHTML = '';
-  wrap.classList.remove('addon-chips');
-  wrap.classList.add('curl-list');
-  (items || []).forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'curl-item';
-    row.innerHTML =
-      '<span class="curl-item-label">' + escapeHtml(item.label) + ' <span class="chip-price">£' + item.price + ' each</span></span>' +
-      '<div class="qty-stepper">' +
-        '<button type="button" class="qty-btn minus">−</button>' +
-        '<span class="qty-val">0</span>' +
-        '<button type="button" class="qty-btn plus">+</button>' +
-      '</div>';
-    const valEl   = row.querySelector('.qty-val');
-    const minusEl = row.querySelector('.minus');
-    const plusEl  = row.querySelector('.plus');
-    const setQty = (n) => {
-      n = Math.max(0, Math.min(10, n));
-      valEl.textContent = n;
-      row.classList.toggle('active', n > 0);
-      if (n > 0) addonState.curl[item.label] = { price: item.price, qty: n };
-      else delete addonState.curl[item.label];
-      recalcAddonTotal();
-    };
-    minusEl.addEventListener('click', () => setQty(((addonState.curl[item.label] || {}).qty || 0) - 1));
-    plusEl.addEventListener('click', () => setQty(((addonState.curl[item.label] || {}).qty || 0) + 1));
-    wrap.appendChild(row);
-  });
-}
-
 function buildAddonUI() {
   const addons = currentAddons();
   buildAddonChipGroup('length-chips', addons.length, 'length');
   buildAddonChipGroup('colourmix-chips', addons.colourMix, 'colourMix');
   buildAddonChipGroup('freestyle-chips', addons.freestyle, 'freestyle');
-  buildAddonChipGroup('miracle-knots-hair-chips', addons.miracleKnotsHair, 'miracleKnotsHair');
   buildAddonChipGroup('fulani-upgrade-chips', addons.fulaniUpgrade, 'fulaniUpgrade');
-  buildAddonChipGroup('frenchcurl-hair-chips', addons.frenchCurlHair, 'frenchCurlHair');
   // Colour swatches and Curl Specification depend on the selected category,
   // so they're (re)built by rebuildCategoryDependentAddons() instead.
 }
@@ -1788,8 +1912,9 @@ function rebuildCategoryDependentAddons() {
   const filteredCurlItems = excludedCurlTerms.length
     ? allCurlItems.filter(item => !excludedCurlTerms.some(term => item.label.toLowerCase().includes(term)))
     : allCurlItems;
-  addonState.curl = {};
-  buildCurlGroup('curl-chips', filteredCurlItems);
+  addonState.curl = null;
+  // Curl pattern is a free choice — hair is included in the style price (no bundle charge)
+  buildAddonChipGroup('curl-chips', filteredCurlItems.map(item => ({ label: item.label, price: 0 })), 'curl');
 }
 
 /* Every possible add-on group a service can be assigned in the admin panel */
@@ -1797,10 +1922,8 @@ const ALL_ADDON_GROUPS = [
   { key: 'length',           label: 'Length' },
   { key: 'colour',           label: 'Hair Colour' },
   { key: 'freestyle',        label: 'Freestyle' },
-  { key: 'curl',             label: 'Curl Specification' },
-  { key: 'miracleKnotsHair', label: 'Miracle Knots Hair | 4 Bundles' },
-  { key: 'fulaniUpgrade',    label: 'Style Upgrade' },
-  { key: 'frenchCurlHair',   label: 'French Curl Braiding Hair' }
+  { key: 'curl',             label: 'Curl Pattern (included)' },
+  { key: 'fulaniUpgrade',    label: 'Style Upgrade' }
 ];
 
 /* Legacy fallback — only used for a service that hasn't had its add-on checkboxes saved yet in admin.
@@ -1809,14 +1932,14 @@ const ADDON_GROUPS_BY_CAT = {
   'Goddess Braids/Twists':          ['length', 'colour', 'curl'],
   'Boho Braids/Twists':             ['length', 'colour', 'curl'],
   'Knotless Braids/Twists':         ['length', 'colour'],
-  'French Curls':                   ['length', 'colour', 'frenchCurlHair'],
-  'Boho French Curls':              ['length', 'colour', 'frenchCurlHair'],
+  'French Curls':                   ['length', 'colour'],
+  'Boho French Curls':              ['length', 'colour'],
   'Fulani Braids/Twists':           ['length', 'colour', 'freestyle', 'curl', 'fulaniUpgrade'],
   'Fulani French Curls':            ['length', 'colour', 'freestyle', 'fulaniUpgrade'],
   'Kinky Twists':                   ['length', 'colour', 'curl'],
   'Feed In / Stitch Braids':        ['length', 'colour', 'freestyle', 'curl'],
-  'Miracle Knots (Hair Provided)':  ['length', 'colour', 'curl', 'miracleKnotsHair'],
-  'Miracle Knots (Own Hair)':       ['length', 'colour', 'curl', 'miracleKnotsHair'],
+  'Miracle Knots (Hair Provided)':  ['length', 'colour', 'curl'],
+  'Miracle Knots (Own Hair)':       ['length', 'colour'],
   'Feed In + Sew In':               ['curl'],
   'Natural Hair Braids/Twists':     ['length'],
   'Wig Cornrows':                   ['length']
@@ -1853,17 +1976,13 @@ function updateAddonVisibility() {
   const showColour           = groups.has('colour') && (has('colours') || has('colourMix'));
   const showFreestyle        = groups.has('freestyle') && has('freestyle');
   const showCurl             = groups.has('curl') && has('curl');
-  const showMiracleKnotsHair = groups.has('miracleKnotsHair') && has('miracleKnotsHair');
   const showFulaniUpgrade    = groups.has('fulaniUpgrade') && has('fulaniUpgrade');
-  const showFrenchCurlHair   = groups.has('frenchCurlHair') && has('frenchCurlHair');
 
   document.getElementById('addon-length').classList.toggle('hidden', !showLength);
   document.getElementById('addon-colour').classList.toggle('hidden', !showColour);
   document.getElementById('addon-freestyle').classList.toggle('hidden', !showFreestyle);
   document.getElementById('addon-curl').classList.toggle('hidden', !showCurl);
-  document.getElementById('addon-miracle-knots-hair').classList.toggle('hidden', !showMiracleKnotsHair);
   document.getElementById('addon-fulani-upgrade').classList.toggle('hidden', !showFulaniUpgrade);
-  document.getElementById('addon-frenchcurl-hair').classList.toggle('hidden', !showFrenchCurlHair);
 
   if (!showLength) {
     addonState.length = null;
@@ -1879,19 +1998,12 @@ function updateAddonVisibility() {
     document.querySelectorAll('#addon-freestyle .addon-chip').forEach(c => c.classList.remove('selected'));
   }
   if (!showCurl) {
-    addonState.curl = {};
-  }
-  if (!showMiracleKnotsHair) {
-    addonState.miracleKnotsHair = null;
-    document.querySelectorAll('#addon-miracle-knots-hair .addon-chip').forEach(c => c.classList.remove('selected'));
+    addonState.curl = null;
+    document.querySelectorAll('#addon-curl .addon-chip').forEach(c => c.classList.remove('selected'));
   }
   if (!showFulaniUpgrade) {
     addonState.fulaniUpgrade = null;
     document.querySelectorAll('#addon-fulani-upgrade .addon-chip').forEach(c => c.classList.remove('selected'));
-  }
-  if (!showFrenchCurlHair) {
-    addonState.frenchCurlHair = null;
-    document.querySelectorAll('#addon-frenchcurl-hair .addon-chip').forEach(c => c.classList.remove('selected'));
   }
   recalcAddonTotal();
 }
@@ -1899,11 +2011,7 @@ function updateAddonVisibility() {
 function recalcAddonTotal() {
   let total = 0;
   Object.entries(addonState).forEach(([key, val]) => {
-    if (!val || key === 'colour') return;
-    if (key === 'curl') {
-      Object.values(val).forEach(item => { total += (item.price || 0) * (item.qty || 0); });
-      return;
-    }
+    if (!val || key === 'colour' || key === 'curl') return; // curl pattern is included, never charged
     if (val.price > 0) total += val.price;
   });
   const bar = document.getElementById('addon-total-bar');
@@ -1918,11 +2026,7 @@ function recalcAddonTotal() {
 function getAddonTotal() {
   let total = 0;
   Object.entries(addonState).forEach(([key, val]) => {
-    if (!val || key === 'colour') return;
-    if (key === 'curl') {
-      Object.values(val).forEach(item => { total += (item.price || 0) * (item.qty || 0); });
-      return;
-    }
+    if (!val || key === 'colour' || key === 'curl') return; // curl pattern is included, never charged
     total += (val.price || 0);
   });
   return total;
@@ -1933,12 +2037,7 @@ function getAddonSummaryText() {
   Object.entries(addonState).forEach(([key, val]) => {
     if (!val) return;
     if (key === 'colour') { parts.push(val); return; }
-    if (key === 'curl') {
-      Object.entries(val).forEach(([label, item]) => {
-        parts.push(label + (item.qty > 1 ? ' x' + item.qty : ''));
-      });
-      return;
-    }
+    if (key === 'curl') { parts.push(val.label + ' (curl pattern)'); return; }
     if (key === 'length' && val.price === 0) return;
     parts.push(val.label);
   });
@@ -1946,31 +2045,38 @@ function getAddonSummaryText() {
 }
 
 function buildServiceUI() {
-  const tabs   = document.getElementById('cat-tabs');
   const panels = document.getElementById('service-panels');
-  tabs.innerHTML = '';
   panels.innerHTML = '';
 
-  renderServiceCardPrices();
+  renderCategoryGrid();
+  renderBookingCategories();
 
   if (!SERVICES.length) {
     panels.innerHTML = '<div class="svc-load-msg">Sorry — the price list couldn’t be loaded just now. ' +
       '<a href="#" onclick="location.reload();return false;">Tap here to refresh</a>, or message me to book.</div>';
     hideAllAddonGroups();
-    initCatScrollHint();
     return;
   }
 
-  SERVICES.forEach((svc, i) => {
-    const tab = document.createElement('button');
-    tab.className = 'cat-tab' + (i === selectedCat ? ' active' : '');
-    tab.textContent = svc.cat;
-    tab.onclick = () => selectCat(i);
-    tabs.appendChild(tab);
+  const hint = document.createElement('div');
+  hint.className = 'svc-pick-hint';
+  hint.id = 'svc-pick-hint';
+  hint.textContent = 'Tap a category above to see its styles.';
+  hint.hidden = !!SERVICES[selectedCat];
+  panels.appendChild(hint);
 
+  SERVICES.forEach((svc, i) => {
     const panel = document.createElement('div');
     panel.className = 'service-panel' + (i === selectedCat ? ' active' : '');
     panel.id = 'panel-' + i;
+
+    const head = document.createElement('div');
+    head.className = 'chosen-head';
+    head.innerHTML =
+      '<span class="chosen-label">Your style — choose a size</span>' +
+      '<span class="chosen-name">' + escapeHtml(svc.cat) + '</span>' +
+      '<span class="chosen-cat">' + escapeHtml(categoryOf(svc).label) + '</span>';
+    panel.appendChild(head);
 
     if (svc.hairNote) {
       const note = document.createElement('div');
@@ -1984,7 +2090,7 @@ function buildServiceUI() {
 
     svc.sizes.forEach((sz, j) => {
       const opt = document.createElement('div');
-      opt.className = 'size-opt' + (i === selectedCat && j === 0 ? ' selected' : '');
+      opt.className = 'size-opt' + (i === selectedCat && sz.name === selectedSize.name ? ' selected' : '');
       opt.innerHTML =
         '<div class="svc-size-name">' + escapeHtml(sz.name) + '</div>' +
         (sz.detail ? '<div class="svc-size-detail">' + escapeHtml(sz.detail) + '</div>' : '') +
@@ -1997,54 +2103,30 @@ function buildServiceUI() {
     panels.appendChild(panel);
   });
 
-  const first = SERVICES[selectedCat] && SERVICES[selectedCat].sizes[0];
-  selectedSize = first ? { price: Number(first.price) || 0, name: first.name } : {};
+  if (!SERVICES[selectedCat]) { selectedCat = -1; selectedSize = {}; }
 
   buildAddonUI();
 
   updateAddonVisibility();
-  initCatScrollHint();
-}
-
-let __catHintBound = false;
-function initCatScrollHint() {
-  const tabs = document.getElementById('cat-tabs');
-  const wrap = tabs && tabs.closest('.cat-tabs-wrap');
-  const hint = document.getElementById('cat-scroll-hint');
-  if (!tabs || !wrap) return;
-
-  const update = () => {
-    const overflow = tabs.scrollHeight - tabs.clientHeight;
-    const hasOverflow = overflow > 2;
-    const atEnd = !hasOverflow || tabs.scrollTop >= overflow - 2;
-    wrap.classList.toggle('at-end', atEnd);
-    if (hint) {
-      hint.style.display = hasOverflow ? '' : 'none';
-      hint.classList.toggle('at-end', atEnd);
-    }
-  };
-
-  if (!__catHintBound) {
-    __catHintBound = true;
-    tabs.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-  }
-  requestAnimationFrame(update);
 }
 
 function selectCat(i) {
-  if (!SERVICES[i]) return;
+  if (!SERVICES[i] || !categoryBookable(SERVICES[i])) return;
   selectedCat  = i;
   selectedSize = {};
-  document.querySelectorAll('.cat-tab').forEach((t, idx) => t.classList.toggle('active', idx === i));
-  document.querySelectorAll('.service-panel').forEach((p, idx) => p.classList.toggle('active', idx === i));
+  document.querySelectorAll('.service-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + i));
   document.querySelectorAll('#panel-' + i + ' .size-opt').forEach(o => o.classList.remove('selected'));
   const firstOpt = document.querySelector('#panel-' + i + ' .size-opt');
-  if (firstOpt) {
+  if (firstOpt && SERVICES[i].sizes[0]) {
     firstOpt.classList.add('selected');
     const sz = SERVICES[i].sizes[0];
     selectedSize = { price: Number(sz.price) || 0, name: sz.name };
   }
+  const hint = document.getElementById('svc-pick-hint');
+  if (hint) hint.hidden = true;
+  const err = document.getElementById('svc-error');
+  if (err) err.classList.remove('show');
+  renderBookingCategories(); // collapses the list and shows "✓ style" on its category
   updateAddonVisibility();
 }
 
@@ -2078,7 +2160,12 @@ function keepBookingInView() {
 
 function goToStep(n) {
   // Can't move past step 1 until the live price list has loaded and a style is picked
-  if (n > 1 && (!SERVICES.length || !SERVICES[selectedCat] || !selectedSize.name)) return;
+  const svcErr = document.getElementById('svc-error');
+  if (svcErr) svcErr.classList.remove('show');
+  if (n > 1 && (!SERVICES.length || !SERVICES[selectedCat] || !selectedSize.name)) {
+    if (svcErr && document.getElementById('step-1').classList.contains('active')) svcErr.classList.add('show');
+    return;
+  }
   // Can't move past step 2 without a date and a time that fits
   const timeErr = document.getElementById('time-error');
   if (timeErr) timeErr.classList.remove('show');
@@ -2450,9 +2537,12 @@ async function revalidateBeforeBooking() {
 
   // --- Is the chosen style still on the live menu, at the same price? ---
   if (fresh.hadServices) {
-    const wantedCat = SERVICES[selectedCat] && SERVICES[selectedCat].cat;
-    const match = (fresh.services || []).find(s => s.cat === wantedCat);
+    const wanted = SERVICES[selectedCat];
+    const match = wanted && (fresh.services || []).find(s => wanted.id ? s.id === wanted.id : s.cat === wanted.cat);
     if (!match) return { ok: false, reason: 'service' };
+    if (match.cat !== wanted.cat || serviceGroup(match) !== serviceGroup(wanted) || !categoryBookable(match)) {
+      return { ok: false, reason: 'service' };
+    }
 
     const sizes = Array.isArray(match.sizes) ? match.sizes : [];
     if (sizes.length && selectedSize && selectedSize.name) {
@@ -2496,12 +2586,11 @@ function rebuildServicesFromFirestore() {
     }
   } catch (e) {}
 
-  selectedCat = 0;
+  selectedCat = -1;
   selectedSize = {};
 
   addonState.length = null; addonState.colourMix = null; addonState.freestyle = null;
-  addonState.curl = {}; addonState.miracleKnotsHair = null; addonState.fulaniUpgrade = null;
-  addonState.frenchCurlHair = null; addonState.colour = null;
+  addonState.curl = null; addonState.fulaniUpgrade = null; addonState.colour = null;
 
   buildServiceUI();
 }
@@ -2598,11 +2687,14 @@ async function confirmBooking() {
     : 'Paying in full — £' + total;
 
   currentOrderRef = generateOrderRef();
+  const categoryLabel = categoryOf(SERVICES[selectedCat]).label;
+  const categoryKey   = serviceGroup(SERVICES[selectedCat]);
 
   btn.textContent = 'Sending…';
 
   const summary =
     'NEW BOOKING REQUEST — ' + currentOrderRef + '\n\n' +
+    'Category: ' + categoryLabel + '\n' +
     'Service: ' + SERVICES[selectedCat].cat + '\n' +
     'Size: ' + (selectedSize.name || '—') + '\n' +
     'Add-ons: ' + getAddonSummaryText() + '\n' +
@@ -2634,6 +2726,7 @@ async function confirmBooking() {
         subject: 'New booking ' + currentOrderRef + ' — ' + first + ' ' + last + (fees.length ? ' (' + fees.map(f => f.label).join(', ') + ')' : ''),
         from_name: 'K.SHO Hair Website',
         order_ref: currentOrderRef,
+        category: categoryLabel,
         service: SERVICES[selectedCat].cat,
         size: selectedSize.name || '',
         addons: getAddonSummaryText(),
@@ -2658,6 +2751,7 @@ async function confirmBooking() {
 
     if (window.kshoSaveBooking) window.kshoSaveBooking({
       ref: currentOrderRef, service: SERVICES[selectedCat].cat,
+      serviceId: SERVICES[selectedCat].id || '', category: categoryLabel, categoryKey: categoryKey,
       size: selectedSize.name || '', addons: getAddonSummaryText(),
       date: selectedDate, time: selectedTime, total: total,
       name: first + ' ' + last, email, phone, notes: notes || '—',

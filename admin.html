@@ -199,7 +199,25 @@
   .check-chip input{width:15px;height:15px;accent-color:var(--rose)}
   .check-chip:has(input:checked){background:var(--rose-tint);border-color:rgba(196,137,154,.55);color:var(--plum);font-weight:600}
 
+  /* service categories */
+  .catd-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:.9rem;padding:.95rem 0;border-top:1px solid var(--line);align-items:start}
+  .catd-row:first-child{border-top:none;padding-top:.2rem}
+  .catd-thumb,.svc-gh-thumb{border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#4a2850,#6b3a5d);display:flex;align-items:center;
+    justify-content:center;color:rgba(232,213,183,.75);font-family:'Playfair Display',serif;font-style:italic;flex-shrink:0}
+  .catd-thumb{width:64px;height:64px;font-size:1.4rem}
+  .catd-thumb img,.svc-gh-thumb img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+  .catd-fields{display:grid;grid-template-columns:1.5fr 1.5fr 1.2fr 1fr;gap:.6rem}
+  .catd-fields .field{margin-bottom:0}
+  .svc-group-head{display:flex;align-items:center;gap:.75rem;margin:1.5rem 0 .7rem}
+  .svc-group-head:first-child{margin-top:.2rem}
+  .svc-gh-thumb{width:38px;height:38px;border-radius:10px;font-size:.95rem}
+  .svc-group-head h3{font-size:1.05rem;color:var(--plum);flex:1;min-width:0}
+  .svc-group-empty{font-size:.85rem;color:var(--muted);font-style:italic;padding:.2rem 0 .4rem 3.1rem}
+  @media (max-width:900px){ .catd-fields{grid-template-columns:1fr 1fr} }
+  @media (max-width:600px){ .catd-row{grid-template-columns:48px minmax(0,1fr)} .catd-thumb{width:48px;height:48px} .catd-fields{grid-template-columns:1fr} }
+
   /* add-ons */
+  .addon-row.no-price{grid-template-columns:1fr 34px}
   .addon-row{display:grid;grid-template-columns:2fr 120px 34px;gap:.6rem;margin-bottom:.5rem;align-items:center}
   .colour-row{display:grid;grid-template-columns:2fr 48px 34px;gap:.6rem;margin-bottom:.5rem;align-items:center}
   .colour-row input[type=color]{width:48px;height:40px;padding:3px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--ivory);cursor:pointer}
@@ -886,13 +904,19 @@
         <div class="page-head">
           <div>
             <h2>Services &amp; prices</h2>
-            <p>Open a service to edit its sizes, prices and add-ons. The <b>Duration</b> of each size decides which start times your website offers, so keep it accurate (e.g. "~4h 30min").</p>
+            <p>Services are grouped into the categories clients see on your website. Open a service to edit its category, sizes, prices and add-ons. Where bundles or hair are included, put the all-inclusive price on each size — clients no longer pay for bundles as an extra. The <b>Duration</b> of each size decides which start times your website offers, so keep it accurate (e.g. "~4h 30min").</p>
           </div>
           <div class="head-actions">
             <button class="btn btn-ghost btn-sm" id="dedupe-btn">Remove duplicates</button>
             <button class="btn btn-ghost btn-sm" id="seed-btn">Load default services</button>
             <button class="btn btn-primary btn-sm" id="add-service-btn">+ Add service</button>
           </div>
+        </div>
+        <div id="cat-editor"></div>
+        <div class="banner" id="svc-auto-banner" hidden style="margin-bottom:1rem;align-items:center;flex-wrap:wrap">
+          <span>🗂️</span>
+          <span style="flex:1;min-width:200px" id="svc-auto-text"></span>
+          <button class="btn btn-primary btn-sm" id="svc-auto-btn">Confirm categories</button>
         </div>
         <div class="list-tools" id="svc-tools" hidden>
           <div class="search-wrap">
@@ -972,7 +996,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc, addDoc, deleteDoc, query, orderBy }
+import { getFirestore, collection, getDocs, doc, setDoc, addDoc, deleteDoc, query, orderBy, deleteField }
   from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL }
   from "https://www.gstatic.com/firebasejs/12.15.0/firebase-storage.js";
@@ -1031,24 +1055,24 @@ const ALL_ADDON_GROUPS = [
   {key:'length',           label:'Length'},
   {key:'colour',           label:'Hair Colour'},
   {key:'freestyle',        label:'Freestyle'},
-  {key:'curl',             label:'Curl Specification'},
-  {key:'miracleKnotsHair', label:'Miracle Knots Hair | 4 Bundles'},
-  {key:'fulaniUpgrade',    label:'Style Upgrade'},
-  {key:'frenchCurlHair',   label:'French Curl Braiding Hair'}
+  {key:'curl',             label:'Curl Pattern (included)'},
+  {key:'fulaniUpgrade',    label:'Style Upgrade'}
 ];
+/* Bundle-priced add-on groups that were retired when hair became part of the service price */
+const RETIRED_ADDON_GROUPS = ['miracleKnotsHair','frenchCurlHair'];
 /* Legacy fallback — only used to pre-tick sensible boxes for a service that hasn't had its add-ons saved yet */
 const ADDON_GROUPS_BY_CAT = {
   'Goddess Braids/Twists':          ['length','colour','curl'],
   'Boho Braids/Twists':             ['length','colour','curl'],
   'Knotless Braids/Twists':         ['length','colour'],
-  'French Curls':                   ['length','colour','frenchCurlHair'],
-  'Boho French Curls':              ['length','colour','frenchCurlHair'],
+  'French Curls':                   ['length','colour'],
+  'Boho French Curls':              ['length','colour'],
   'Fulani Braids/Twists':           ['length','colour','freestyle','curl','fulaniUpgrade'],
   'Fulani French Curls':            ['length','colour','freestyle','fulaniUpgrade'],
   'Kinky Twists':                   ['length','colour','curl'],
   'Feed In / Stitch Braids':        ['length','colour','freestyle','curl'],
-  'Miracle Knots (Hair Provided)':  ['length','colour','curl','miracleKnotsHair'],
-  'Miracle Knots (Own Hair)':       ['length','colour','curl','miracleKnotsHair'],
+  'Miracle Knots (Hair Provided)':  ['length','colour','curl'],
+  'Miracle Knots (Own Hair)':       ['length','colour'],
   'Feed In + Sew In':               ['curl'],
   'Natural Hair Braids/Twists':     ['length'],
   'Wig Cornrows':                   ['length']
@@ -1058,27 +1082,56 @@ const DEFAULT_ADDON_GROUPS = ['length','colour'];
 function normalizeServices(list){
   return (list||[]).map(s=>({
     ...s,
-    addonGroups: (Array.isArray(s.addonGroups) && s.addonGroups.length)
+    addonGroups: ((Array.isArray(s.addonGroups) && s.addonGroups.length)
       ? s.addonGroups
-      : (ADDON_GROUPS_BY_CAT[s.cat] || DEFAULT_ADDON_GROUPS)
+      : (ADDON_GROUPS_BY_CAT[s.cat] || DEFAULT_ADDON_GROUPS)).filter(k=>!RETIRED_ADDON_GROUPS.includes(k))
   }));
 }
 
+/* ===== Service categories =====
+   Same keys as the website. Name, photo, status and badge can be changed on the
+   Services page (saved to settings/categories). Each service stores its category
+   in its "group" field. Services saved before categories existed are sorted with
+   LEGACY_GROUP_BY_CAT until they're saved with a category. */
+const DEFAULT_CATEGORIES = [
+  {key:'braids-bundles', label:'Braiding Services (Bundles Included)',    img:'Img/categories/braids-bundles.jpg', status:'live', badge:''},
+  {key:'braids-own',     label:'Braiding Services (No Bundles Included)', img:'Img/categories/braids-own.jpg',     status:'live', badge:''},
+  {key:'french-curl',    label:'French Curl Collection',                  img:'Img/categories/french-curl.jpg',    status:'live', badge:''},
+  {key:'sewin-hair',     label:'Sew-In Services (Hair Included)',         img:'Img/categories/sewin-hair.jpg',     status:'live', badge:''},
+  {key:'sewin-own',      label:'Sew-In Services (No Hair Included)',      img:'Img/categories/sewin-own.jpg',      status:'live', badge:''},
+  {key:'male',           label:'Male Hairstyles',                         img:'Img/categories/male.jpg',           status:'soon', badge:''},
+  {key:'children',       label:'Children\u2019s Hairstyles (Ages 3\u201310)', img:'Img/categories/children.jpg', status:'soon', badge:''}
+];
+const LEGACY_GROUP_BY_CAT = {
+  'Goddess Braids/Twists':'braids-bundles', 'Boho Braids/Twists':'braids-bundles', 'Kinky Twists':'braids-bundles',
+  'Miracle Knots (Hair Provided)':'braids-bundles',
+  'Knotless Braids/Twists':'braids-own', 'Fulani Braids/Twists':'braids-own', 'Feed In / Stitch Braids':'braids-own',
+  'Miracle Knots (Own Hair)':'braids-own', 'Natural Hair Braids/Twists':'braids-own',
+  'French Curls':'french-curl', 'Boho French Curls':'french-curl', 'Fulani French Curls':'french-curl',
+  'Feed In + Sew In':'sewin-own', 'Wig Cornrows':'sewin-own'
+};
+const CATEGORY_STATUS = [
+  {v:'live',   t:'Live'},
+  {v:'soon',   t:'Coming soon'},
+  {v:'hidden', t:'Hidden'}
+];
+function serviceGroup(s){ return (s && (s.group || LEGACY_GROUP_BY_CAT[s.cat])) || 'other'; }
+
 const DEFAULT_SERVICES = [
-  {cat:"Goddess Braids/Twists",hairNote:"Hair included: +£80 per bundle of human hair (x1 bundle included in price)",sizes:[{name:"Small",detail:"~7h 30min",price:150},{name:"Smedium",detail:"~6 hours",price:130},{name:"Medium",detail:"~4h 30min",price:110},{name:"Large",detail:"~3 hours",price:90}]},
-  {cat:"Boho Braids/Twists",hairNote:"Hair included: £160 (x3 bundles of human hair included in price)",sizes:[{name:"Small",detail:"~8 hours",price:180},{name:"Smedium",detail:"~7 hours",price:150},{name:"Medium",detail:"~5 hours",price:130},{name:"Large",detail:"~3 hours",price:110}]},
-  {cat:"Knotless Braids/Twists",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:145},{name:"Smedium",detail:"~5 hours",price:125},{name:"Medium",detail:"~4 hours",price:110},{name:"Large",detail:"~2 hours",price:90}]},
-  {cat:"French Curls",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:160},{name:"Smedium",detail:"~5 hours",price:140},{name:"Medium",detail:"~4 hours",price:120}]},
-  {cat:"Boho French Curls",hairNote:"",sizes:[{name:"Small",detail:"~7h 30min",price:190},{name:"Smedium",detail:"~5h 30min",price:170},{name:"Medium",detail:"~4h 30min",price:150}]},
-  {cat:"Fulani Braids/Twists",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:150},{name:"Smedium",detail:"~5 hours",price:130},{name:"Medium",detail:"~4 hours",price:120},{name:"Large",detail:"~2 hours",price:100}]},
-  {cat:"Fulani French Curls",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:160},{name:"Smedium",detail:"~5 hours",price:140},{name:"Medium",detail:"~4 hours",price:130}]},
-  {cat:"Kinky Twists",hairNote:"Hair included in price",sizes:[{name:"Small",detail:"~7 hours",price:140},{name:"Smedium",detail:"~5 hours",price:120},{name:"Medium",detail:"~4 hours",price:95}]},
-  {cat:"Feed In / Stitch Braids",hairNote:"Hair included. £10 extra for every 2 cornrows added.",sizes:[{name:"2–4 cornrows",detail:"~1h 30min",price:50},{name:"4–6 cornrows",detail:"~2h 30min",price:60},{name:"8–10 cornrows",detail:"~3h 30min",price:70},{name:"10+ cornrows",detail:"~4 hours",price:90}]},
-  {cat:"Miracle Knots (Hair Provided)",hairNote:"Hair provided by stylist: +£160 added to service price",sizes:[{name:"Small",detail:"~7 hours",price:100},{name:"Smedium",detail:"~5 hours",price:90},{name:"Medium",detail:"~4 hours",price:80},{name:"Large",detail:"~2 hours",price:70}]},
-  {cat:"Miracle Knots (Own Hair)",hairNote:"Please bring your own hair to the appointment",sizes:[{name:"Small",detail:"~7 hours",price:100},{name:"Smedium",detail:"~5 hours",price:90},{name:"Medium",detail:"~4 hours",price:80},{name:"Large",detail:"~2 hours",price:70}]},
-  {cat:"Feed In + Sew In",hairNote:"",sizes:[{name:"Small",detail:"",price:100},{name:"Medium",detail:"",price:80},{name:"Large",detail:"",price:70}]},
-  {cat:"Natural Hair Braids/Twists",hairNote:"",sizes:[{name:"Small",detail:"~3 hours",price:90},{name:"Smedium",detail:"~2 hours",price:70},{name:"Medium",detail:"~1 hour",price:60},{name:"Large",detail:"~45 min",price:50}]},
-  {cat:"Wig Cornrows",hairNote:"",sizes:[{name:"Standard",detail:"",price:15}]}
+  {cat:"Goddess Braids/Twists",group:"braids-bundles",hairNote:"Human hair bundles included in the price",sizes:[{name:"Small",detail:"~7h 30min",price:150},{name:"Smedium",detail:"~6 hours",price:130},{name:"Medium",detail:"~4h 30min",price:110},{name:"Large",detail:"~3 hours",price:90}]},
+  {cat:"Boho Braids/Twists",group:"braids-bundles",hairNote:"Human hair bundles included in the price",sizes:[{name:"Small",detail:"~8 hours",price:180},{name:"Smedium",detail:"~7 hours",price:150},{name:"Medium",detail:"~5 hours",price:130},{name:"Large",detail:"~3 hours",price:110}]},
+  {cat:"Knotless Braids/Twists",group:"braids-own",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:145},{name:"Smedium",detail:"~5 hours",price:125},{name:"Medium",detail:"~4 hours",price:110},{name:"Large",detail:"~2 hours",price:90}]},
+  {cat:"French Curls",group:"french-curl",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:160},{name:"Smedium",detail:"~5 hours",price:140},{name:"Medium",detail:"~4 hours",price:120}]},
+  {cat:"Boho French Curls",group:"french-curl",hairNote:"",sizes:[{name:"Small",detail:"~7h 30min",price:190},{name:"Smedium",detail:"~5h 30min",price:170},{name:"Medium",detail:"~4h 30min",price:150}]},
+  {cat:"Fulani Braids/Twists",group:"braids-own",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:150},{name:"Smedium",detail:"~5 hours",price:130},{name:"Medium",detail:"~4 hours",price:120},{name:"Large",detail:"~2 hours",price:100}]},
+  {cat:"Fulani French Curls",group:"french-curl",hairNote:"",sizes:[{name:"Small",detail:"~7 hours",price:160},{name:"Smedium",detail:"~5 hours",price:140},{name:"Medium",detail:"~4 hours",price:130}]},
+  {cat:"Kinky Twists",group:"braids-bundles",hairNote:"Hair included in price",sizes:[{name:"Small",detail:"~7 hours",price:140},{name:"Smedium",detail:"~5 hours",price:120},{name:"Medium",detail:"~4 hours",price:95}]},
+  {cat:"Feed In / Stitch Braids",group:"braids-own",hairNote:"Hair included. £10 extra for every 2 cornrows added.",sizes:[{name:"2–4 cornrows",detail:"~1h 30min",price:50},{name:"4–6 cornrows",detail:"~2h 30min",price:60},{name:"8–10 cornrows",detail:"~3h 30min",price:70},{name:"10+ cornrows",detail:"~4 hours",price:90}]},
+  {cat:"Miracle Knots (Hair Provided)",group:"braids-bundles",hairNote:"Human hair bundles included in the price",sizes:[{name:"Small",detail:"~7 hours",price:100},{name:"Smedium",detail:"~5 hours",price:90},{name:"Medium",detail:"~4 hours",price:80},{name:"Large",detail:"~2 hours",price:70}]},
+  {cat:"Miracle Knots (Own Hair)",group:"braids-own",hairNote:"Please bring your own hair to the appointment",sizes:[{name:"Small",detail:"~7 hours",price:100},{name:"Smedium",detail:"~5 hours",price:90},{name:"Medium",detail:"~4 hours",price:80},{name:"Large",detail:"~2 hours",price:70}]},
+  {cat:"Feed In + Sew In",group:"sewin-own",hairNote:"",sizes:[{name:"Small",detail:"",price:100},{name:"Medium",detail:"",price:80},{name:"Large",detail:"",price:70}]},
+  {cat:"Natural Hair Braids/Twists",group:"braids-own",hairNote:"",sizes:[{name:"Small",detail:"~3 hours",price:90},{name:"Smedium",detail:"~2 hours",price:70},{name:"Medium",detail:"~1 hour",price:60},{name:"Large",detail:"~45 min",price:50}]},
+  {cat:"Wig Cornrows",group:"sewin-own",hairNote:"",sizes:[{name:"Standard",detail:"",price:15}]}
 ];
 const DEFAULT_PORTFOLIO = [
   {img:"Img/Fulani Kinky twists.png",label:"Knotless Braids"},
@@ -1141,22 +1194,13 @@ const DEFAULT_ADDONS = {
     {label:"Curls", price:20}
   ],
   curl: [
-    {label:"Deep Wave", price:75},
-    {label:"Burmese Curly", price:80},
-    {label:"Body Wave", price:85},
-    {label:"Loose Deep Wave", price:75}
-  ],
-  miracleKnotsHair: [
-    {label:"Body Wave", price:170},
-    {label:"Deep Wave", price:160},
-    {label:"Burmese Curly", price:165},
-    {label:"Loose Deep Wave", price:165}
+    {label:"Deep Wave", price:0},
+    {label:"Burmese Curly", price:0},
+    {label:"Body Wave", price:0},
+    {label:"Loose Deep Wave", price:0}
   ],
   fulaniUpgrade: [
     {label:"Boho & Goddess upgrade", price:20}
-  ],
-  frenchCurlHair: [
-    {label:"French Curl Braiding Hair", price:75}
   ]
 };
 
@@ -1312,26 +1356,169 @@ async function fetchOrdered(name){
    ========================================================= */
 let services = [];
 const openSvc = new Set();
+let categoriesData = null;   // settings/categories as saved
 async function loadServices(){
   const list=$('#services-list');
   list.innerHTML='<div class="loading">Loading services…</div>';
   try{
-    services = normalizeServices(await fetchOrdered('services'));
+    const [svcs, catSnap] = await Promise.all([fetchOrdered('services'), getDocs(collection(db,'settings'))]);
+    services = normalizeServices(svcs);
+    categoriesData = null; catSnap.forEach(d=>{ if(d.id==='categories') categoriesData=d.data(); });
   }catch(e){ list.innerHTML='<div class="empty">Couldn\'t load services. '+esc(e.message)+'</div>'; return; }
+  renderCategoryEditor();
   renderServices();
 }
+
+/* ---------- Categories ---------- */
+function getCategories(){
+  const byKey={};
+  ((categoriesData && Array.isArray(categoriesData.list)) ? categoriesData.list : []).forEach(c=>{ if(c&&c.key) byKey[c.key]=c; });
+  return DEFAULT_CATEGORIES.map(d=>{
+    const o=byKey[d.key]||{};
+    return {
+      key:d.key,
+      label:(o.label||'').trim()||d.label,
+      img:(o.img!=null?String(o.img).trim():d.img),
+      status:['live','soon','hidden'].includes(o.status)?o.status:d.status,
+      badge:(o.badge!=null?String(o.badge).trim():d.badge)
+    };
+  });
+}
+function catLabel(key){
+  const c=getCategories().find(x=>x.key===key);
+  return c ? c.label : 'Not in a category';
+}
+function thumbHTML(img,label,cls){
+  const ini=esc((label||'?').trim().charAt(0));
+  return `<span class="${cls}">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${ini}'">`:ini}</span>`;
+}
+function renderCategoryEditor(){
+  const box=$('#cat-editor');
+  const cats=getCategories();
+  const counts={}; services.forEach(sv=>{ const k=serviceGroup(sv); counts[k]=(counts[k]||0)+1; });
+  const c=document.createElement('details'); c.className='card acc'; c.id='cat-card';
+  if(box.firstChild && box.firstChild.open) c.open=true;
+  const live=cats.filter(x=>x.status==='live').length, soon=cats.filter(x=>x.status==='soon').length;
+  c.innerHTML=`
+    <summary class="acc-sum">
+      <span class="acc-chev">${CHEV}</span>
+      <span class="acc-main">
+        <span class="acc-title">Categories</span>
+        <span class="acc-meta">${cats.length} categories · ${live} live${soon?` · ${soon} coming soon`:''}</span>
+      </span>
+      <span class="swatch-peek">${cats.map(x=>x.img?`<i style="background:url('${esc(x.img)}') center/cover"></i>`:'').join('')}</span>
+    </summary>
+    <div class="acc-body">
+      <p class="card-hint" style="margin-top:0">These are the photo cards on your website's <b>Choose Your Service</b> section and on Step 1 of booking. Styles inside each one are the services you put in that category below. <b>Coming soon</b> shows the card with a badge but nothing can be booked from it. Photos: upload to your <b>Img/categories</b> folder (or paste any image link) — square photos work best.</p>
+      <div class="catd-rows">
+        ${cats.map(x=>`
+          <div class="catd-row" data-key="${esc(x.key)}">
+            ${thumbHTML(x.img,x.label,'catd-thumb')}
+            <div class="catd-fields">
+              <div class="field"><span class="label">Name</span><input class="inp cd-label" value="${esc(x.label)}"/></div>
+              <div class="field"><span class="label">Photo link</span><input class="inp cd-img" value="${esc(x.img)}" placeholder="Img/categories/photo.jpg"/></div>
+              <div class="field"><span class="label">Status <span style="font-weight:400;color:var(--muted)">· ${counts[x.key]||0} style${(counts[x.key]||0)===1?'':'s'}</span></span>
+                <select class="inp cd-status">${CATEGORY_STATUS.map(o=>`<option value="${o.v}" ${o.v===x.status?'selected':''}>${esc(o.t)}</option>`).join('')}</select></div>
+              <div class="field"><span class="label">Badge <span style="font-weight:400;color:var(--muted)">(optional)</span></span><input class="inp cd-badge" value="${esc(x.badge)}" placeholder="${x.status==='soon'?'Coming soon':'e.g. Limited styles available'}"/></div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-ghost btn-sm" id="cat-reset">Reset to defaults</button>
+        <span class="spacer"></span>
+        <span class="saved-flag">Saved ✓</span>
+        <button class="btn btn-primary btn-sm" id="cat-save">Save categories</button>
+      </div>
+    </div>`;
+  box.innerHTML=''; box.appendChild(c);
+  $$('.catd-row',c).forEach(r=>{
+    $('.cd-img',r).addEventListener('change',()=>{
+      const t=$('.catd-thumb',r), v=$('.cd-img',r).value.trim(), l=$('.cd-label',r).value;
+      t.outerHTML=thumbHTML(v,l,'catd-thumb');
+    });
+  });
+  $('#cat-save',c).addEventListener('click', saveCategories);
+  $('#cat-reset',c).addEventListener('click', async ()=>{
+    if(!confirm('Reset all category names, photos and statuses to the defaults?')) return;
+    try{
+      await setDoc(doc(db,'settings','categories'),{list:DEFAULT_CATEGORIES.map(x=>({...x}))});
+      categoriesData={list:DEFAULT_CATEGORIES.map(x=>({...x}))};
+      renderCategoryEditor(); renderServices(); toast('Categories reset');
+    }catch(e){ toast('Reset failed: '+e.message,true); }
+  });
+}
+async function saveCategories(){
+  const card=$('#cat-card');
+  const list=$$('.catd-row',card).map(r=>({
+    key:r.dataset.key,
+    label:$('.cd-label',r).value.trim(),
+    img:$('.cd-img',r).value.trim(),
+    status:$('.cd-status',r).value,
+    badge:$('.cd-badge',r).value.trim()
+  }));
+  if(list.some(x=>!x.label)){ toast('Every category needs a name',true); return; }
+  try{
+    await setDoc(doc(db,'settings','categories'),{list});
+    categoriesData={list};
+    const flag=$('.saved-flag',card); flag.classList.add('show'); setTimeout(()=>flag.classList.remove('show'),1800);
+    renderCategoryEditor(); renderServices();
+    $('#cat-card').open=true;
+    toast('Categories saved — live on your site');
+  }catch(e){ toast('Save failed: '+e.message,true); }
+}
+
+/* ---------- Services, grouped by category ---------- */
 function renderServices(){
   const list=$('#services-list');
   $('#svc-tools').hidden = !services.length;
+  updateAutoBanner();
   if(!services.length){
     list.innerHTML='<div class="empty"><div class="big">✂️</div><div>No services yet</div>'+
       '<p style="margin-top:.5rem;font-size:.88rem">Click <b>Load default services</b> to import your catalogue, or <b>+ Add service</b> to start fresh.</p></div>';
     return;
   }
   list.innerHTML='';
-  services.forEach((svc,i)=> list.appendChild(serviceCard(svc,i)));
+  const cats=getCategories();
+  const groups=cats.map(c=>({key:c.key,label:c.label,img:c.img,status:c.status}));
+  if(services.some(sv=>!cats.some(c=>c.key===serviceGroup(sv)))) groups.push({key:'other',label:'Not in a category — shown as "More Styles"',img:'',status:'live'});
+  groups.forEach(g=>{
+    const inGroup=services.map((sv,i)=>({sv,i})).filter(x=> (g.key==='other' ? !cats.some(c=>c.key===serviceGroup(x.sv)) : serviceGroup(x.sv)===g.key));
+    const head=document.createElement('div'); head.className='svc-group-head'; head.dataset.group=g.key;
+    head.innerHTML=`${thumbHTML(g.img,g.label,'svc-gh-thumb')}<h3>${esc(g.label)}</h3>`+
+      (g.status==='soon'?'<span class="pill fee">Coming soon</span>':g.status==='hidden'?'<span class="pill warn">Hidden</span>':'')+
+      `<span class="pill">${inGroup.length} style${inGroup.length===1?'':'s'}</span>`;
+    list.appendChild(head);
+    if(!inGroup.length){
+      const e=document.createElement('div'); e.className='svc-group-empty'; e.dataset.group=g.key;
+      e.textContent='No styles yet — open a service and choose this category, or use "Duplicate" on a similar style.';
+      list.appendChild(e);
+    }
+    inGroup.forEach((x,k)=> list.appendChild(serviceCard(x.sv,x.i,k===0,k===inGroup.length-1)));
+  });
   applySvcSearch();
 }
+function updateAutoBanner(){
+  const auto=services.filter(sv=>!sv.group && LEGACY_GROUP_BY_CAT[sv.cat]);
+  const none=services.filter(sv=>!sv.group && !LEGACY_GROUP_BY_CAT[sv.cat]);
+  const ban=$('#svc-auto-banner');
+  if(!auto.length && !none.length){ ban.hidden=true; return; }
+  ban.hidden=false;
+  $('#svc-auto-text').innerHTML =
+    (auto.length?`<b>${auto.length}</b> service${auto.length===1?' was':'s were'} sorted into categories automatically. Check they're in the right place, then confirm to save them. `:'')+
+    (none.length?`<b>${none.length}</b> service${none.length===1?' isn\'t':'s aren\'t'} in a category yet (${esc(none.map(x=>x.cat).join(', '))}) — open ${none.length===1?'it':'each one'} and pick a category.`:'');
+  $('#svc-auto-btn').hidden=!auto.length;
+}
+$('#svc-auto-btn').addEventListener('click', async ()=>{
+  const auto=services.filter(sv=>!sv.group && LEGACY_GROUP_BY_CAT[sv.cat]);
+  const btn=$('#svc-auto-btn'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    await Promise.all(auto.map(sv=> setDoc(doc(db,'services',sv.id),{group:LEGACY_GROUP_BY_CAT[sv.cat]},{merge:true})));
+    auto.forEach(sv=> sv.group=LEGACY_GROUP_BY_CAT[sv.cat]);
+    renderServices(); renderCategoryEditor();
+    toast('Categories confirmed');
+  }catch(e){ toast('Save failed: '+e.message,true); }
+  btn.disabled=false; btn.textContent='Confirm categories';
+});
 function svcMeta(svc){
   const prices=(svc.sizes||[]).map(s=>+s.price||0);
   const n=prices.length;
@@ -1343,15 +1530,19 @@ function svcFlags(svc){
   const n=(svc.addonGroups||[]).length;
   const noDur=(svc.sizes||[]).some(s=>!parseDurationMins(s.detail));
   return (svc.hidden?'<span class="pill warn">Hidden from site</span>':'')+
+    (!svc.group?(LEGACY_GROUP_BY_CAT[svc.cat]?'<span class="pill fee" title="Sorted automatically — save the service to confirm">Auto-sorted</span>':'<span class="pill warn">No category</span>'):'')+
     (noDur?'<span class="pill warn" title="Sizes without a duration are treated as 1 hour when working out free times">Missing duration</span>':'')+
     `<span class="pill">${n} add-on group${n===1?'':'s'}</span>`;
 }
-function serviceCard(svc,i){
+function serviceCard(svc,i,isFirst,isLast){
   const c=document.createElement('details');
   c.className='card acc'+(svc.hidden?' dim':'');
   c.dataset.id=svc.id;
   if(openSvc.has(svc.id)) c.open=true;
   c.addEventListener('toggle',()=>{ c.open ? openSvc.add(svc.id) : openSvc.delete(svc.id); });
+  const grp=serviceGroup(svc);
+  const catOpts=getCategories().map(x=>`<option value="${esc(x.key)}" ${x.key===grp?'selected':''}>${esc(x.label)}${x.status==='soon'?' (coming soon)':x.status==='hidden'?' (hidden)':''}</option>`).join('')+
+    `<option value="" ${getCategories().some(x=>x.key===grp)?'':'selected'}>Not in a category</option>`;
   c.innerHTML = `
     <summary class="acc-sum">
       <span class="acc-chev">${CHEV}</span>
@@ -1361,8 +1552,8 @@ function serviceCard(svc,i){
       </span>
       <span class="acc-flags">${svcFlags(svc)}</span>
       <span class="order-ctrl">
-        <button class="icon-btn mv-up" title="Move up" aria-label="Move up" ${i===0?'disabled style="opacity:.35"':''}>↑</button>
-        <button class="icon-btn mv-down" title="Move down" aria-label="Move down" ${i===services.length-1?'disabled style="opacity:.35"':''}>↓</button>
+        <button class="icon-btn mv-up" title="Move up" aria-label="Move up" ${isFirst?'disabled style="opacity:.35"':''}>↑</button>
+        <button class="icon-btn mv-down" title="Move down" aria-label="Move down" ${isLast?'disabled style="opacity:.35"':''}>↓</button>
       </span>
     </summary>
     <div class="acc-body">
@@ -1372,9 +1563,13 @@ function serviceCard(svc,i){
           <input class="inp f-cat" value="${esc(svc.cat)}" placeholder="e.g. Knotless Braids/Twists"/>
         </div>
         <div class="field">
-          <span class="label">Hair note <span style="font-weight:400;color:var(--muted)">(optional, shown above sizes)</span></span>
-          <input class="inp f-note" value="${esc(svc.hairNote||'')}" placeholder="e.g. Hair included in price"/>
+          <span class="label">Category <span style="font-weight:400;color:var(--muted)">(which photo card it appears under)</span></span>
+          <select class="inp f-group">${catOpts}</select>
         </div>
+      </div>
+      <div class="field">
+        <span class="label">Hair note <span style="font-weight:400;color:var(--muted)">(optional, shown above sizes)</span></span>
+        <input class="inp f-note" value="${esc(svc.hairNote||'')}" placeholder="e.g. Human hair bundles included in the price"/>
       </div>
       <div class="sizes-head">
         <div>Size name</div><div class="h-detail">Duration (used for scheduling)</div><div>Price</div><div></div>
@@ -1393,6 +1588,7 @@ function serviceCard(svc,i){
         <label class="toggle"><input type="checkbox" class="f-hidden" ${svc.hidden?'checked':''}/> Hide from site</label>
         <span class="spacer"></span>
         <span class="saved-flag">Saved ✓</span>
+        <button class="btn btn-ghost btn-sm dup-svc" title="Make a copy — e.g. to offer this style in the Bundles Included and No Bundles categories">Duplicate</button>
         <button class="btn btn-danger btn-sm del-svc">Delete</button>
         <button class="btn btn-primary btn-sm save-svc">Save service</button>
       </div>
@@ -1401,6 +1597,7 @@ function serviceCard(svc,i){
   (svc.sizes||[]).forEach(sz=> wrap.appendChild(sizeRow(sz)));
   $('.add-size',c).addEventListener('click',()=> { const r=sizeRow({name:'',detail:'',price:0}); wrap.appendChild(r); $('.s-name',r).focus(); });
   $('.save-svc',c).addEventListener('click',()=> saveService(c));
+  $('.dup-svc',c).addEventListener('click',()=> duplicateService(c));
   $('.del-svc',c).addEventListener('click',()=> deleteService(svc.id, svc.cat));
   $('.mv-up',c).addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); moveService(i,-1); });
   $('.mv-down',c).addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); moveService(i,1); });
@@ -1425,6 +1622,7 @@ function readService(card){
   const addonGroups = $$('.f-addon',card).filter(cb=>cb.checked).map(cb=>cb.value);
   return {
     cat:    $('.f-cat',card).value.trim(),
+    group:  $('.f-group',card).value || 'other',
     hairNote: $('.f-note',card).value.trim(),
     hidden: $('.f-hidden',card).checked,
     sizes,
@@ -1436,18 +1634,43 @@ async function saveService(card){
   const data=readService(card);
   if(!data.cat){ toast('Give the service a name first',true); return; }
   if(!data.sizes.length){ toast('Add at least one size',true); return; }
+  const dupe=services.find(s=>s.id!==id && serviceGroup(s)===data.group && (s.cat||'').trim().toLowerCase()===data.cat.toLowerCase());
+  if(dupe){ toast('There\'s already a "'+data.cat+'" in that category — rename one of them',true); return; }
   const idx=services.findIndex(s=>s.id===id);
-  data.order = idx>-1 ? (services[idx].order ?? idx) : services.length;
+  const prev=idx>-1?services[idx]:null;
+  data.order = prev ? (prev.order ?? idx) : services.length;
   try{
     await setDoc(doc(db,'services',id), data, {merge:true});
     if(idx>-1) services[idx]={id,...data};
+    toast('Service saved');
+    if(!prev || serviceGroup(prev)!==serviceGroup(data) || !prev.group){
+      openSvc.add(id); renderServices(); renderCategoryEditor();
+      $(`.card[data-id="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
     const flag=$('.saved-flag',card); flag.classList.add('show'); setTimeout(()=>flag.classList.remove('show'),1800);
     card.classList.toggle('dim',data.hidden);
     $('.acc-title',card).textContent=data.cat;
     $('.acc-meta',card).textContent=svcMeta(data);
     $('.acc-flags',card).innerHTML=svcFlags(data);
-    toast('Service saved');
   }catch(e){ toast('Save failed: '+e.message,true); }
+}
+async function duplicateService(card){
+  const data=readService(card);
+  if(!data.cat){ toast('Give the service a name first',true); return; }
+  // Default the copy into the "opposite" category, e.g. Bundles Included → No Bundles Included
+  const flip={'braids-bundles':'braids-own','braids-own':'braids-bundles','sewin-hair':'sewin-own','sewin-own':'sewin-hair'};
+  const copy={...data, group: flip[data.group]||data.group, hidden:true, order:services.length};
+  try{
+    const refDoc=await addDoc(collection(db,'services'), copy);
+    services.push({id:refDoc.id,...copy});
+    openSvc.add(refDoc.id);
+    $('#svc-search').value='';
+    renderServices(); renderCategoryEditor();
+    const c=$(`.card[data-id="${refDoc.id}"]`);
+    c?.scrollIntoView({behavior:'smooth',block:'center'});
+    toast('Copy made in "'+catLabel(copy.group)+'" — it\'s hidden until you set its prices, untick Hide and save');
+  }catch(e){ toast('Couldn\'t duplicate: '+e.message,true); }
 }
 async function deleteService(id,name){
   if(!confirm(`Delete "${name}"? This removes it from your site.`)) return;
@@ -1455,12 +1678,15 @@ async function deleteService(id,name){
     await deleteDoc(doc(db,'services',id));
     services=services.filter(s=>s.id!==id);
     openSvc.delete(id);
-    renderServices();
+    renderServices(); renderCategoryEditor();
     toast('Service deleted');
   }catch(e){ toast('Delete failed: '+e.message,true); }
 }
+/* Moves a service up/down within its own category */
 async function moveService(i,dir){
-  const j=i+dir;
+  const g=serviceGroup(services[i]);
+  let j=i+dir;
+  while(j>=0 && j<services.length && serviceGroup(services[j])!==g) j+=dir;
   if(j<0||j>=services.length) return;
   [services[i],services[j]]=[services[j],services[i]];
   renderServices();
@@ -1471,9 +1697,16 @@ async function moveService(i,dir){
 }
 function applySvcSearch(){
   const q=($('#svc-search')?.value||'').trim().toLowerCase();
+  const shown={};
   $$('#services-list .acc').forEach(c=>{
-    const t=$('.acc-title',c).textContent.toLowerCase();
-    c.style.display = (!q || t.includes(q)) ? '' : 'none';
+    const svc=services.find(s=>s.id===c.dataset.id);
+    const t=$('.acc-title',c).textContent.toLowerCase()+' '+(svc?catLabel(serviceGroup(svc)).toLowerCase():'');
+    const ok=(!q || t.includes(q));
+    c.style.display = ok ? '' : 'none';
+    if(ok && svc) shown[getCategories().some(x=>x.key===serviceGroup(svc))?serviceGroup(svc):'other']=1;
+  });
+  $$('#services-list .svc-group-head, #services-list .svc-group-empty').forEach(h=>{
+    h.style.display = (!q || shown[h.dataset.group]) ? '' : 'none';
   });
 }
 $('#svc-search').addEventListener('input', applySvcSearch);
@@ -1483,16 +1716,16 @@ $('#svc-collapse').addEventListener('click', ()=> $$('#services-list .acc').forE
 $('#add-service-btn').addEventListener('click', async ()=>{
   try{
     const order=services.length;
-    const newSvc = {cat:'New service',hairNote:'',hidden:false,order,sizes:[{name:'Standard',detail:'',price:0}],addonGroups:[...DEFAULT_ADDON_GROUPS]};
+    const newSvc = {cat:'New service',group:DEFAULT_CATEGORIES[0].key,hairNote:'',hidden:false,order,sizes:[{name:'Standard',detail:'',price:0}],addonGroups:[...DEFAULT_ADDON_GROUPS]};
     const refDoc = await addDoc(collection(db,'services'), newSvc);
     services.push({id:refDoc.id,...newSvc});
     openSvc.add(refDoc.id);
     $('#svc-search').value='';
-    renderServices();
+    renderServices(); renderCategoryEditor();
     const card=$(`.card[data-id="${refDoc.id}"]`);
     card?.scrollIntoView({behavior:'smooth',block:'center'});
     card && $('.f-cat',card)?.select();
-    toast('Service added — edit and save');
+    toast('Service added — pick its category, edit and save');
   }catch(e){ toast('Couldn\'t add: '+e.message,true); }
 });
 $('#seed-btn').addEventListener('click', async ()=>{
@@ -1501,7 +1734,7 @@ $('#seed-btn').addEventListener('click', async ()=>{
   try{
     let order=services.length;
     for(const s of DEFAULT_SERVICES){
-      const addonGroups = ADDON_GROUPS_BY_CAT[s.cat] || DEFAULT_ADDON_GROUPS;
+      const addonGroups = (ADDON_GROUPS_BY_CAT[s.cat] || DEFAULT_ADDON_GROUPS).filter(k=>!RETIRED_ADDON_GROUPS.includes(k));
       await addDoc(collection(db,'services'),{...s,hidden:false,order:order++,addonGroups});
     }
     await loadServices();
@@ -1510,9 +1743,11 @@ $('#seed-btn').addEventListener('click', async ()=>{
   $('#seed-btn').disabled=false; $('#seed-btn').textContent='Load default services';
 });
 $('#dedupe-btn').addEventListener('click', async ()=>{
+  // Same name in the same category = duplicate. (The same style in two categories,
+  // e.g. Bundles Included and No Bundles Included, is kept.)
   const groups = {};
   services.forEach(s=>{
-    const key = (s.cat||'').trim().toLowerCase();
+    const key = serviceGroup(s)+'|'+(s.cat||'').trim().toLowerCase();
     if(!groups[key]) groups[key]=[];
     groups[key].push(s);
   });
@@ -1563,20 +1798,21 @@ function refreshAddonMeta(card){
     if(peek) peek.innerHTML=rows.slice(0,8).map(r=>`<i style="background:${esc($('.c-hex',r).value)}"></i>`).join('');
   }else{
     const rows=$$('.addon-row',card);
-    const prices=rows.map(r=>parseInt($('.a-price',r).value,10)||0);
+    const prices=rows.map(r=>parseInt($('.a-price',r)?.value,10)||0);
     let txt=`${rows.length} option${rows.length===1?'':'s'}`;
-    if(prices.length){ const lo=Math.min(...prices), hi=Math.max(...prices); txt+=' · '+(lo===hi?'£'+lo:'£'+lo+' – £'+hi); }
+    if(card.dataset.noprice) txt+=' · included, no charge';
+    else if(prices.length){ const lo=Math.min(...prices), hi=Math.max(...prices); txt+=' · '+(lo===hi?'£'+lo:'£'+lo+' – £'+hi); }
     meta.textContent=txt;
   }
 }
-function addonRow(item){
-  const r=document.createElement('div'); r.className='addon-row';
+function addonRow(item, noPrice){
+  const r=document.createElement('div'); r.className='addon-row'+(noPrice?' no-price':'');
   r.innerHTML=`
     <input class="inp a-label" value="${esc(item.label||'')}" placeholder="Option name" aria-label="Option name"/>
-    <div class="price-wrap"><input class="inp a-price" type="number" inputmode="numeric" min="0" value="${item.price??0}" placeholder="0" aria-label="Price"/></div>
+    ${noPrice?'':`<div class="price-wrap"><input class="inp a-price" type="number" inputmode="numeric" min="0" value="${item.price??0}" placeholder="0" aria-label="Price"/></div>`}
     <button class="icon-btn rm-row" title="Remove" aria-label="Remove option">✕</button>`;
   $('.rm-row',r).addEventListener('click',()=>{ const card=r.closest('.acc'); r.remove(); refreshAddonMeta(card); });
-  $('.a-price',r).addEventListener('change',()=> refreshAddonMeta(r.closest('.acc')));
+  $('.a-price',r)?.addEventListener('change',()=> refreshAddonMeta(r.closest('.acc')));
   return r;
 }
 function colourRow(item){
@@ -1589,8 +1825,9 @@ function colourRow(item){
   $('.c-hex',r).addEventListener('input',()=> refreshAddonMeta(r.closest('.acc')));
   return r;
 }
-function addonGroupCard(key, title, hint){
+function addonGroupCard(key, title, hint, noPrice){
   const c=document.createElement('details'); c.className='card acc'; c.dataset.group=key;
+  if(noPrice) c.dataset.noprice='1';
   c.innerHTML=`
     <summary class="acc-sum">
       <span class="acc-chev">${CHEV}</span>
@@ -1602,8 +1839,8 @@ function addonGroupCard(key, title, hint){
       <button class="btn btn-ghost btn-sm add-row" style="margin-top:.2rem">+ Add option</button>
     </div>`;
   const wrap=$('.addon-rows',c);
-  (addonsData[key]||[]).forEach(item=> wrap.appendChild(addonRow(item)));
-  $('.add-row',c).addEventListener('click',()=>{ const r=addonRow({label:'',price:0}); wrap.appendChild(r); $('.a-label',r).focus(); refreshAddonMeta(c); });
+  (addonsData[key]||[]).forEach(item=> wrap.appendChild(addonRow(item,noPrice)));
+  $('.add-row',c).addEventListener('click',()=>{ const r=addonRow({label:'',price:0},noPrice); wrap.appendChild(r); $('.a-label',r).focus(); refreshAddonMeta(c); });
   refreshAddonMeta(c);
   return c;
 }
@@ -1640,10 +1877,8 @@ function renderAddons(){
   left.appendChild(colourGroupCard());
   left.appendChild(addonGroupCard('colourMix','Hair colour mix', 'Custom-blend options shown next to the swatches on any service with "Hair Colour" ticked. Colours "1", "2", "8" and "30" are automatically hidden for French Curls, Boho French Curls, Fulani French Curls and Kinky Twists — this is set in code, not editable here.'));
   left.appendChild(addonGroupCard('freestyle','Freestyle', 'Shown on any service with "Freestyle" ticked on the Services page.'));
-  right.appendChild(addonGroupCard('curl','Curl specification', 'Shown on any service with "Curl Specification" ticked. Clients can pick more than one option and set a quantity for each. Any option with "Kinky" in its name is automatically hidden for Boho Braids/Twists — set in code, not editable here.'));
-  right.appendChild(addonGroupCard('miracleKnotsHair','Miracle Knots hair | 4 bundles', 'Shown on any service with "Miracle Knots Hair | 4 Bundles" ticked on the Services page.'));
+  right.appendChild(addonGroupCard('curl','Curl pattern (included)', 'Shown on any service with "Curl Pattern (included)" ticked — tick it on your Bundles Included / Hair Included styles. The client picks one pattern so you know which hair to prepare. There\'s no charge: bundles are now part of the service price. Any option with "Kinky" in its name is automatically hidden for Boho Braids/Twists — set in code, not editable here.', true));
   right.appendChild(addonGroupCard('fulaniUpgrade','Style upgrade', 'Shown on any service with "Style Upgrade" ticked on the Services page.'));
-  right.appendChild(addonGroupCard('frenchCurlHair','French Curl braiding hair', 'Shown on any service with "French Curl Braiding Hair" ticked on the Services page.'));
 }
 function readAddonsForm(){
   const box=$('#addons-form'); const data={};
@@ -1657,7 +1892,7 @@ function readAddonsForm(){
     }else{
       data[key] = $$('.addon-row',card).map(r=>({
         label: $('.a-label',r).value.trim(),
-        price: parseInt($('.a-price',r).value,10)||0
+        price: card.dataset.noprice ? 0 : (parseInt($('.a-price',r).value,10)||0)
       })).filter(x=>x.label);
     }
   });
@@ -1667,8 +1902,10 @@ $('#save-addons-btn').addEventListener('click', async ()=>{
   const data=readAddonsForm();
   const btn=$('#save-addons-btn'); btn.disabled=true;
   try{
-    await setDoc(doc(db,'settings','addons'), data, {merge:true});
-    addonsData={...addonsData,...data};
+    // Also clears the retired bundle-price groups (Miracle Knots hair, French Curl hair)
+    const clear = {}; RETIRED_ADDON_GROUPS.forEach(k=>{ clear[k]=deleteField(); });
+    await setDoc(doc(db,'settings','addons'), {...data, ...clear}, {merge:true});
+    addonsData={...addonsData,...data}; RETIRED_ADDON_GROUPS.forEach(k=> delete addonsData[k]);
     toast('Add-ons saved — live on your site');
   }catch(e){ toast('Save failed: '+e.message,true); }
   btn.disabled=false;
@@ -2414,7 +2651,7 @@ function bookingCard(r, lead){
     </div>
 
     <dl class="bk-grid">
-      <div><dt>Service</dt><dd class="strong">${hl(bk(r,'service')||'—')}</dd></div>
+      <div><dt>Service</dt><dd class="strong">${hl(bk(r,'service')||'—')}${r.category?`<span style="display:block;font-weight:400;font-size:.78rem;color:var(--muted)">${hl(r.category)}</span>`:''}</dd></div>
       <div><dt>Size</dt><dd>${hl(bk(r,'size')||'—')}</dd></div>
       <div><dt>Total</dt><dd class="strong">${totalNum!==''?'£'+esc(totalNum):'—'}</dd></div>
       <div><dt>Ref</dt><dd>${ref?hl(ref):'—'}</dd></div>
